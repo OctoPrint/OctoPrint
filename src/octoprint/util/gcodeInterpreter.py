@@ -358,6 +358,8 @@ class GcodeInterpreter:
             # some somewhat sane default if axes speeds are insane...
             feedrate = 2000
 
+        valid_extruders = range(max_extruders)
+
         if offsets is None or not isinstance(offsets, (list, tuple)):
             offsets = []
         if len(offsets) < max_extruders:
@@ -744,7 +746,7 @@ class GcodeInterpreter:
                             fwrecoverTime = 0
             elif gcode == "M218":  # Inline tool offset definition
                 t = getCodeInt(line, "T")
-                if t is not None and t > max_extruders:
+                if t is not None and t not in valid_extruders:
                     self._logger.warning(
                         f"GCODE tried to change offset for tool {t}, that's outside of our extruder range, ignoring for GCODE analysis"
                     )
@@ -778,7 +780,7 @@ class GcodeInterpreter:
 
             # T codes
             elif tool is not None:
-                if tool > max_extruders:
+                if tool not in valid_extruders:
                     self._logger.warning(
                         f"GCODE tried to select tool {tool}, that's outside of our extruder range, ignoring for GCODE analysis"
                     )
