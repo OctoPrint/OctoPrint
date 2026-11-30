@@ -223,7 +223,7 @@ regex_command = re.compile(
 """Regex for a GCODE command."""
 
 
-class gcode:
+class GcodeInterpreter:
     def __init__(self, incl_layers=False, progress_callback=None):
         self._logger = logging.getLogger(__name__)
         self.extrusionAmount = [0]
@@ -313,7 +313,7 @@ class gcode:
             self.filename = filename
             self._fileSize = os.stat(filename).st_size
 
-            with codecs.open(filename, encoding="utf-8", errors="replace") as f:
+            with open(filename, encoding="utf-8", errors="replace") as f:
                 self._load(
                     f,
                     throttle=throttle,
@@ -869,6 +869,9 @@ class gcode:
             result["layers"] = self.layers
 
         return result
+
+
+gcode = GcodeInterpreter  # backwards compatibility
 
 
 def getCodeInt(line, code):
