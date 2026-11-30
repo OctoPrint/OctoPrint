@@ -129,7 +129,7 @@ $(function () {
 
         self.hiddenAchievementsText = ko.pureComputed(() => {
             return _.sprintf(gettext("... and %(count)d hidden achievements!"), {
-                count: self.hiddenAchievements()
+                count: self.hiddenAchievements() || 0
             });
         });
 
