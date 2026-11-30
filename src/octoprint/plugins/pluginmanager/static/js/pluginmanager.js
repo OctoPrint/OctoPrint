@@ -1331,7 +1331,7 @@ $(function () {
                                             return item.archive === info.url;
                                         }
                                     );
-                                    return plugin.title;
+                                    return _.escape(plugin.title);
                                 }).join("</li><li>") +
                                 "</li></ul></div>";
                             if (typeof self.installQueuePopup !== "undefined") {
@@ -2484,7 +2484,7 @@ $(function () {
                                         return item.archive === info.url;
                                     }
                                 );
-                                return plugin.title;
+                                return _.escape(plugin.title);
                             }).join("</li><li>") +
                             '</li></ul></p></div><div class="progress progress-softwareupdate ' +
                             progress_class +

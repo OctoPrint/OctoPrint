@@ -744,18 +744,20 @@ $(function () {
             if (payload.snapshotDisplay) {
                 additional +=
                     'Snapshot info: <pre style="overflow: auto">' +
-                    payload.snapshotDisplay +
+                    _.escape(payload.snapshotDisplay) +
                     "</pre>";
             }
             if (payload.webcamDisplay) {
                 additional +=
                     'Webcam: <pre style="overflow: auto">' +
-                    payload.webcamDisplay +
+                    _.escape(payload.webcamDisplay) +
                     "</pre>";
             }
             if (payload.error) {
                 additional +=
-                    'Error: <pre style="overflow: auto">' + payload.error + "</pre>";
+                    'Error: <pre style="overflow: auto">' +
+                    _.escape(payload.error) +
+                    "</pre>";
             }
             if (additional) {
                 html += pnotifyAdditionalInfo(additional);
