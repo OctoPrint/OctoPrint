@@ -257,9 +257,9 @@ $(function () {
                         "export with the extension %(jsonExtensions)s."
                 ),
                 {
-                    archiveExtensions: archiveExts,
-                    pythonExtensions: pythonExts,
-                    jsonExtensions: jsonExts
+                    archiveExtensions: _.escape(archiveExts),
+                    pythonExtensions: _.escape(pythonExts),
+                    jsonExtensions: _.escape(jsonExts)
                 }
             );
         });
@@ -1037,7 +1037,7 @@ $(function () {
                     deferred.notify(
                         _.sprintf(
                             gettext("Can't resolve plugin with key %(key)s, skipping..."),
-                            {key: key}
+                            {key: _.escape(key)}
                         ),
                         false
                     );
@@ -1050,7 +1050,7 @@ $(function () {
                             gettext(
                                 "Plugin %(plugin)s doesn't support bulk operations, skipping..."
                             ),
-                            {plugin: plugin.name || key}
+                            {plugin: _.escape(plugin.name || key)}
                         ),
                         false
                     );
@@ -1064,8 +1064,8 @@ $(function () {
                                 "Plugin %(plugin)s is already %(status)s (or pending), skipping..."
                             ),
                             {
-                                plugin: plugin.name || key,
-                                status: statusText
+                                plugin: _.escape(plugin.name || key),
+                                status: _.escape(statusText)
                             }
                         ),
                         true
@@ -1077,14 +1077,18 @@ $(function () {
                 callback(plugin)
                     .done(function () {
                         deferred.notify(
-                            _.sprintf(successText, {plugin: plugin.name || key}),
+                            _.sprintf(successText, {
+                                plugin: _.escape(plugin.name || key)
+                            }),
                             true
                         );
                         d.resolve();
                     })
                     .fail(function () {
                         deferred.notify(
-                            _.sprintf(failureText, {plugin: plugin.name || key}),
+                            _.sprintf(failureText, {
+                                plugin: _.escape(plugin.name || key)
+                            }),
                             false
                         );
                         d.reject();
@@ -1711,7 +1715,7 @@ $(function () {
                                 gettext(
                                     "You can find more info on this issue in the FAQ at %(url)s"
                                 ),
-                                {url: response.faq}
+                                {url: _.escape(response.faq)}
                             ),
                             stream: "error"
                         });
@@ -2012,7 +2016,7 @@ $(function () {
                             gettext(
                                 "You can find more info on this issue in the FAQ at %(url)s"
                             ),
-                            {url: faq}
+                            {url: _.escape(faq)}
                         ),
                         stream: "error"
                     });

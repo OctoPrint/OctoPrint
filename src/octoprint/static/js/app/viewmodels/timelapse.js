@@ -68,7 +68,7 @@ $(function () {
 
             if (self.renderAnimation()) {
                 return _.sprintf(gettext("Rendering %(target)s..."), {
-                    target: self.renderTarget()
+                    target: _.escape(self.renderTarget())
                 });
             }
 
@@ -77,7 +77,7 @@ $(function () {
                 progress = 0;
             }
             return _.sprintf(gettext("Rendering %(target)s... (%(progress)d%%)"), {
-                target: self.renderTarget(),
+                target: _.escape(self.renderTarget()),
                 progress: progress
             });
         });
@@ -667,10 +667,8 @@ $(function () {
 
             var text;
             if (!payload.postroll_duration) {
-                text = _.sprintf(
-                    gettext(
-                        "Now capturing timelapse post roll, this will take only a moment..."
-                    )
+                text = gettext(
+                    "Now capturing timelapse post roll, this will take only a moment..."
                 );
             } else {
                 var format = {

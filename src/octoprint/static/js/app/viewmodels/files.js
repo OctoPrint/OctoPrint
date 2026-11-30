@@ -990,7 +990,7 @@ $(function () {
             if (self.settingsViewModel.feature_fileDeleteConfirmation()) {
                 const message = _.sprintf(
                     gettext('You are about to delete "%(file)s" forever.'),
-                    {file: file.name}
+                    {file: _.escape(file.name)}
                 );
                 showConfirmationDialog(message, proceed);
             } else {
@@ -2037,7 +2037,7 @@ $(function () {
             // Build and show a dialog
             $("h3", self.uploadExistsDialog).text(
                 _.sprintf(gettext("File already exists: %(name)s"), {
-                    name: file.name
+                    name: _.escape(file.name)
                 })
             );
             $("span.existing_size", self.uploadExistsDialog).text(

@@ -907,9 +907,9 @@ $(function () {
                 html +=
                     "<li>" +
                     '<span class="name" title="' +
-                    item.fullNameRemote +
+                    _.escape(item.fullNameRemote) +
                     '">' +
-                    item.fullNameRemote +
+                    _.escape(item.fullNameRemote) +
                     "</span>";
                 if (item.releaseNotes) {
                     html +=

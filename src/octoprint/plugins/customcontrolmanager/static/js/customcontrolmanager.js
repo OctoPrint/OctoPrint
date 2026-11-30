@@ -521,7 +521,7 @@ $(function () {
             showConfirmationDialog(
                 _.sprintf(
                     gettext("You are about to delete the custom control with id %(id)s."),
-                    {id: control._id}
+                    {id: _.escape(control._id)}
                 ),
                 process
             );

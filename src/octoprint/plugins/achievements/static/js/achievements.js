@@ -67,7 +67,7 @@ $(function () {
             if (stats.prints_started() === 0) {
                 return gettext("No prints yet");
             }
-            return _.sprintf(gettext("%(prints)s (%(finished)s finished)"), {
+            return _.sprintf(gettext("%(prints)d (%(finished)d finished)"), {
                 prints: stats.prints_started(),
                 finished: stats.prints_finished()
             });
@@ -128,7 +128,7 @@ $(function () {
         };
 
         self.hiddenAchievementsText = ko.pureComputed(() => {
-            return _.sprintf(gettext("... and %(count)s hidden achievements!"), {
+            return _.sprintf(gettext("... and %(count)d hidden achievements!"), {
                 count: self.hiddenAchievements()
             });
         });
