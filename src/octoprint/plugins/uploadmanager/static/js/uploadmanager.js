@@ -979,27 +979,27 @@ $(function () {
                 },
                 gettext("Copying"),
                 _.sprintf(gettext("Copying %%(count)d items to %(destination)s..."), {
-                    destination
+                    destination: _.escape(destination)
                 }),
                 _.sprintf(
                     gettext("Copying %%(filename)s to %(storage)s:%(destination)s..."),
-                    {storage, destination}
+                    {storage: _.escape(storage), destination: _.escape(destination)}
                 ),
                 _.sprintf(
                     gettext("Copied %%(filename)s to %(storage)s:%(destination)s..."),
-                    {storage, destination}
+                    {storage: _.escape(storage), destination: _.escape(destination)}
                 ),
                 _.sprintf(
                     gettext(
                         "Copying %%(filename)s to %(storage)s:%(destination)s failed, continuing..."
                     ),
-                    {storage, destination}
+                    {storage: _.escape(storage), destination: _.escape(destination)}
                 ),
                 _.sprintf(
                     gettext(
                         "Copying %%(filename)s to %(storage)s:%(destination)s failed: %%(error)s"
                     ),
-                    {storage, destination}
+                    {storage: _.escape(storage), destination: _.escape(destination)}
                 ),
                 (file) => file.path != destination
             );
@@ -1035,27 +1035,27 @@ $(function () {
                 },
                 gettext("Moving"),
                 _.sprintf(gettext("Moving %%(count)d items to %(destination)s..."), {
-                    destination
+                    destination: _.escape(destination)
                 }),
                 _.sprintf(
                     gettext("Moving %%(filename)s to %(storage)s:%(destination)s..."),
-                    {storage, destination}
+                    {storage: _.escape(storage), destination: _.escape(destination)}
                 ),
                 _.sprintf(
                     gettext("Moved %%(filename)s to %(storage)s:%(destination)s..."),
-                    {storage, destination}
+                    {storage: _.escape(storage), destination: _.escape(destination)}
                 ),
                 _.sprintf(
                     gettext(
                         "Moving %%(filename)s to %(storage)s:%(destination)s failed, continuing..."
                     ),
-                    {storage, destination}
+                    {storage: _.escape(storage), destination: _.escape(destination)}
                 ),
                 _.sprintf(
                     gettext(
                         "Moving %%(filename)s to %(storage)s:%(destination)s failed: %%(error)s"
                     ),
-                    {storage, destination}
+                    {storage: _.escape(storage), destination: _.escape(destination)}
                 ),
                 (file) => file.path != destination
             );
@@ -1080,13 +1080,13 @@ $(function () {
                         gettext(
                             'You are about to delete the folder "%(folder)s" forever which still contains files and/or sub folders.'
                         ),
-                        {folder: files[0].name}
+                        {folder: _.escape(files[0].name)}
                     );
                     confirm = !!files[0].weight;
                 } else {
                     message = _.sprintf(
                         gettext('You are about to delete "%(file)s" forever.'),
-                        {file: files[0].name}
+                        {file: _.escape(files[0].name)}
                     );
                 }
             }

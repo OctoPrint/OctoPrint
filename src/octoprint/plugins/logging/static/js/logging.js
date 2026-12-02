@@ -139,7 +139,7 @@ $(function () {
                         "You currently have <code>%(logfile)s</code> enabled. Please remember to turn it off " +
                             "again once you are done debugging whatever issue prompted you to turn it on."
                     ),
-                    {logfile: logfile}
+                    {logfile: _.escape(logfile)}
                 ) +
                 "</p><p>" +
                 gettext(

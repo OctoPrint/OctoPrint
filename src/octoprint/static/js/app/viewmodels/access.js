@@ -158,7 +158,9 @@ $(function () {
                     self.editor.active(newValue.active);
                     self.editor.apikey(newValue.apikey);
                     self.editor.header(
-                        _.sprintf(gettext('Edit user "%(name)s"'), {name: newValue.name})
+                        _.sprintf(gettext('Edit user "%(name)s"'), {
+                            name: newValue.name
+                        })
                     );
                     self.editor.new(false);
                     self.editor.confirm = self.confirmEditUser;
@@ -695,7 +697,9 @@ $(function () {
                     self.editor.subgroups(newValue.subgroups.slice(0));
                     self.editor.default(newValue.default);
                     self.editor.header(
-                        _.sprintf(gettext('Edit group "%(name)s"'), {name: newValue.name})
+                        _.sprintf(gettext('Edit group "%(name)s"'), {
+                            name: newValue.name
+                        })
                     );
                     self.editor.new(false);
                     self.editor.confirm = self.confirmEditGroup;
