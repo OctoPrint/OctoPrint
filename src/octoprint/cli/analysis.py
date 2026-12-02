@@ -97,7 +97,7 @@ def gcode_command(
 
     import time
 
-    from octoprint.util.gcodeInterpreter import gcode
+    from octoprint.util.gcodeInterpreter import GcodeInterpreter
 
     throttle_callback = None
     if throttle:
@@ -124,7 +124,9 @@ def gcode_command(
         def progress_callback(percentage):
             click.echo(f"PROGRESS:{percentage}")
 
-    interpreter = gcode(progress_callback=progress_callback, incl_layers=layers)
+    interpreter = GcodeInterpreter(
+        progress_callback=progress_callback, incl_layers=layers
+    )
 
     interpreter.load(
         path,
