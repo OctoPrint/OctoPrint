@@ -508,9 +508,9 @@ $(function () {
                                 : "fa-remove") +
                             "'></i>" +
                             "<span class='name' title='" +
-                            _.escape(update_info.fullNameRemote) +
+                            update_info.fullNameRemote +
                             "'>" +
-                            _.escape(update_info.fullNameRemote) +
+                            update_info.fullNameRemote +
                             "</span>" +
                             (update_info.releaseNotes
                                 ? '<a href="' +
@@ -907,9 +907,9 @@ $(function () {
                 html +=
                     "<li>" +
                     '<span class="name" title="' +
-                    _.escape(item.fullNameRemote) +
+                    item.fullNameRemote +
                     '">' +
-                    _.escape(item.fullNameRemote) +
+                    item.fullNameRemote +
                     "</span>";
                 if (item.releaseNotes) {
                     html +=

@@ -159,7 +159,7 @@ $(function () {
                     self.editor.apikey(newValue.apikey);
                     self.editor.header(
                         _.sprintf(gettext('Edit user "%(name)s"'), {
-                            name: _.escape(newValue.name)
+                            name: newValue.name
                         })
                     );
                     self.editor.new(false);
@@ -698,7 +698,7 @@ $(function () {
                     self.editor.default(newValue.default);
                     self.editor.header(
                         _.sprintf(gettext('Edit group "%(name)s"'), {
-                            name: _.escape(newValue.name)
+                            name: newValue.name
                         })
                     );
                     self.editor.new(false);

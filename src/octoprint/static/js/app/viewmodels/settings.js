@@ -908,7 +908,7 @@ $(function () {
                             };
 
                             result.push({
-                                name: _.escape(profile.name),
+                                name: profile.name,
                                 extruder: sanitize(profile.extruder),
                                 bed: sanitize(profile.bed),
                                 chamber: sanitize(profile.chamber)

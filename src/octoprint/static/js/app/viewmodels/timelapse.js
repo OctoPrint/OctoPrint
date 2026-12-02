@@ -68,7 +68,7 @@ $(function () {
 
             if (self.renderAnimation()) {
                 return _.sprintf(gettext("Rendering %(target)s..."), {
-                    target: _.escape(self.renderTarget())
+                    target: self.renderTarget()
                 });
             }
 
@@ -77,7 +77,7 @@ $(function () {
                 progress = 0;
             }
             return _.sprintf(gettext("Rendering %(target)s... (%(progress)d%%)"), {
-                target: _.escape(self.renderTarget()),
+                target: self.renderTarget(),
                 progress: progress
             });
         });
@@ -810,7 +810,7 @@ $(function () {
                         {movie_prefix: _.escape(payload.movie_prefix)}
                     ) +
                     "</p>";
-            } else if ((payload.reason = "returncode")) {
+            } else if (payload.reason === "returncode") {
                 title = gettext("Rendering timelapse failed");
                 html =
                     "<p>" +
@@ -825,7 +825,7 @@ $(function () {
                     ) +
                     "</p>";
                 html += pnotifyAdditionalInfo(
-                    '<pre style="overflow: auto">' + payload.error + "</pre>"
+                    '<pre style="overflow: auto">' + _.escape(payload.error) + "</pre>"
                 );
             } else {
                 title = gettext("Rendering timelapse failed");

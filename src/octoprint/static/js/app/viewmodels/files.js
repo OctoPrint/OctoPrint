@@ -2037,7 +2037,7 @@ $(function () {
             // Build and show a dialog
             $("h3", self.uploadExistsDialog).text(
                 _.sprintf(gettext("File already exists: %(name)s"), {
-                    name: _.escape(file.name)
+                    name: file.name
                 })
             );
             $("span.existing_size", self.uploadExistsDialog).text(

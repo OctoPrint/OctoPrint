@@ -1715,7 +1715,7 @@ $(function () {
                                 gettext(
                                     "You can find more info on this issue in the FAQ at %(url)s"
                                 ),
-                                {url: _.escape(response.faq)}
+                                {url: response.faq}
                             ),
                             stream: "error"
                         });
@@ -2016,7 +2016,7 @@ $(function () {
                             gettext(
                                 "You can find more info on this issue in the FAQ at %(url)s"
                             ),
-                            {url: _.escape(faq)}
+                            {url: faq}
                         ),
                         stream: "error"
                     });
