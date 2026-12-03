@@ -483,7 +483,6 @@ class MachineCom:
     STATE_CLOSED_WITH_ERROR = 13
     STATE_TRANSFERING_FILE = 14
     STATE_CANCELLING = 15
-    STATE_FAILED_DETECTION = 16
 
     # be sure to add anything here that signifies an operational state
     OPERATIONAL_STATES = {
@@ -3638,9 +3637,11 @@ class MachineCom:
                         f"Unexpected error while setting up serial port {p} @ {b}"
                     )
 
-        self._errorValue = "No more candidates to test, and no working port/baudrate combination detected."
-        self._dual_log(self._errorValue)
-        self._state = self.STATE_FAILED_DETECTION
+        self._trigger_error(
+            "No more candidates to test, and no working port/baudrate combination detected.",
+            "autodetect",
+            close=False,
+        )
         self.close()
 
     def _finish_heatup(self):
