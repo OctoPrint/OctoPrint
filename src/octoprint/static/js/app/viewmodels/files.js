@@ -990,7 +990,7 @@ $(function () {
             if (self.settingsViewModel.feature_fileDeleteConfirmation()) {
                 const message = _.sprintf(
                     gettext('You are about to delete "%(file)s" forever.'),
-                    {file: file.name}
+                    {file: _.escape(file.name)}
                 );
                 showConfirmationDialog(message, proceed);
             } else {

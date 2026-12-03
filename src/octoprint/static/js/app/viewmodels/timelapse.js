@@ -667,10 +667,8 @@ $(function () {
 
             var text;
             if (!payload.postroll_duration) {
-                text = _.sprintf(
-                    gettext(
-                        "Now capturing timelapse post roll, this will take only a moment..."
-                    )
+                text = gettext(
+                    "Now capturing timelapse post roll, this will take only a moment..."
                 );
             } else {
                 var format = {
@@ -746,18 +744,20 @@ $(function () {
             if (payload.snapshotDisplay) {
                 additional +=
                     'Snapshot info: <pre style="overflow: auto">' +
-                    payload.snapshotDisplay +
+                    _.escape(payload.snapshotDisplay) +
                     "</pre>";
             }
             if (payload.webcamDisplay) {
                 additional +=
                     'Webcam: <pre style="overflow: auto">' +
-                    payload.webcamDisplay +
+                    _.escape(payload.webcamDisplay) +
                     "</pre>";
             }
             if (payload.error) {
                 additional +=
-                    'Error: <pre style="overflow: auto">' + payload.error + "</pre>";
+                    'Error: <pre style="overflow: auto">' +
+                    _.escape(payload.error) +
+                    "</pre>";
             }
             if (additional) {
                 html += pnotifyAdditionalInfo(additional);
@@ -810,7 +810,7 @@ $(function () {
                         {movie_prefix: _.escape(payload.movie_prefix)}
                     ) +
                     "</p>";
-            } else if ((payload.reason = "returncode")) {
+            } else if (payload.reason === "returncode") {
                 title = gettext("Rendering timelapse failed");
                 html =
                     "<p>" +
@@ -825,7 +825,7 @@ $(function () {
                     ) +
                     "</p>";
                 html += pnotifyAdditionalInfo(
-                    '<pre style="overflow: auto">' + payload.error + "</pre>"
+                    '<pre style="overflow: auto">' + _.escape(payload.error) + "</pre>"
                 );
             } else {
                 title = gettext("Rendering timelapse failed");

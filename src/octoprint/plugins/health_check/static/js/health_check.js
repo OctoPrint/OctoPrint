@@ -262,8 +262,8 @@ $(function () {
                     ),
                     {
                         count: context.newer.length,
-                        current: context.version,
-                        latest: context.newer[0]
+                        current: _.escape(context.version),
+                        latest: _.escape(context.newer[0])
                     }
                 ) +
                 "</p><p>" +

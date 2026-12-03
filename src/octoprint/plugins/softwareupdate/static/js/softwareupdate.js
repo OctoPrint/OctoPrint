@@ -514,7 +514,7 @@ $(function () {
                             "</span>" +
                             (update_info.releaseNotes
                                 ? '<a href="' +
-                                  update_info.releaseNotes +
+                                  _.escape(update_info.releaseNotes) +
                                   '" target="_blank">' +
                                   gettext("Release Notes") +
                                   "</a>"
@@ -815,7 +815,7 @@ $(function () {
                             ) +
                             '</p><p><div class="row-fluid"><ul><li>' +
                             _.map(self.availableAndQueued(), function (info) {
-                                return info.displayName;
+                                return _.escape(info.displayName);
                             }).join("</li><li>") +
                             "</li></ul></div></p>";
                         self._showPopup({
@@ -1312,7 +1312,7 @@ $(function () {
                                 queuedUpdatesPopupOptions.text =
                                     '<div class="row-fluid"><ul><li>' +
                                     _.map(self.availableAndQueued(), function (info) {
-                                        return info.displayName;
+                                        return _.escape(info.displayName);
                                     }).join("</li><li>") +
                                     "</li></ul></div>";
                                 queuedUpdatesPopupOptions.confirm = {

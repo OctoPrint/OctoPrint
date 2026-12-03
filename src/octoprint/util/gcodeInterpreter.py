@@ -223,7 +223,7 @@ regex_command = re.compile(
 """Regex for a GCODE command."""
 
 
-class gcode:
+class GcodeInterpreter:
     def __init__(self, incl_layers=False, progress_callback=None):
         self._logger = logging.getLogger(__name__)
         self.extrusionAmount = [0]
@@ -357,6 +357,8 @@ class gcode:
         if feedrate == 0:
             # some somewhat sane default if axes speeds are insane...
             feedrate = 2000
+
+        valid_extruders = range(max_extruders)
 
         if offsets is None or not isinstance(offsets, (list, tuple)):
             offsets = []
@@ -744,7 +746,7 @@ class gcode:
                             fwrecoverTime = 0
             elif gcode == "M218":  # Inline tool offset definition
                 t = getCodeInt(line, "T")
-                if t is not None and t > max_extruders:
+                if t is not None and t not in valid_extruders:
                     self._logger.warning(
                         f"GCODE tried to change offset for tool {t}, that's outside of our extruder range, ignoring for GCODE analysis"
                     )
@@ -778,7 +780,7 @@ class gcode:
 
             # T codes
             elif tool is not None:
-                if tool > max_extruders:
+                if tool not in valid_extruders:
                     self._logger.warning(
                         f"GCODE tried to select tool {tool}, that's outside of our extruder range, ignoring for GCODE analysis"
                     )
@@ -869,6 +871,9 @@ class gcode:
             result["layers"] = self.layers
 
         return result
+
+
+gcode = GcodeInterpreter  # backwards compatibility
 
 
 def getCodeInt(line, code):
