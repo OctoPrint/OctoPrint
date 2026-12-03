@@ -1230,7 +1230,7 @@ $(function () {
                     title = gettext("Restart failed");
                     options = {
                         title: title,
-                        test: text,
+                        text: text,
                         type: "error",
                         hide: false,
                         buttons: {

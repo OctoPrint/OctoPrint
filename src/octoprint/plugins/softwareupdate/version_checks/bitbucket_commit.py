@@ -43,9 +43,7 @@ def _get_latest_commit(user, repo, branch, api_user=None, api_password=None):
     url = BRANCH_HEAD_URL.format(user=user, repo=repo, branch=branch)
     headers = {}
     if api_user is not None and api_password is not None:
-        auth_value = base64.b64encode(
-            b"{user}:{pw}".format(user=api_user, pw=api_password)
-        )
+        auth_value = base64.b64encode(f"{api_user}:{api_password}".encode())
         headers["authorization"] = f"Basic {auth_value}"
 
     try:
