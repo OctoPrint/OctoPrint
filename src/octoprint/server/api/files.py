@@ -49,6 +49,7 @@ from octoprint.server.util.flask import (
 )
 from octoprint.settings import settings, valid_boolean_trues
 from octoprint.util import time_this
+from octoprint.util.files import sanitize_filename, sanitize_pathnames
 
 # ~~ GCODE file handling
 
@@ -798,21 +799,46 @@ def uploadGcodeFile(target):
 
             # determine future filename of file to be uploaded, abort if it can't be uploaded
             try:
-                canonicalizedPath, canonFilename = fileManager.canonicalize(
+                canonicalizedPath, canonicalizedFilename = fileManager.canonicalize(
                     target, upload_name
                 )
-                if request.values.get("path"):
-                    canonicalizedPath = request.values.get("path")
-                if request.values.get("filename"):
-                    canonFilename = request.values.get("filename")
-
-                futurePath = fileManager.sanitize_path(target, canonicalizedPath)
-                futureFilename = fileManager.sanitize_name(target, canonFilename)
             except Exception:
                 _logger.exception(f"Error canonicalizing {upload_name} against {target}")
-                canonFilename = None
-                futurePath = None
-                futureFilename = None
+                abort(400, description="Can not upload file, invalid file name")
+
+            recanonicalize = False
+            try:
+                provided_path = request.values.get("path")
+                if provided_path:
+                    canonicalizedPath = sanitize_pathnames(provided_path)
+                    recanonicalize = True
+            except Exception:
+                _logger.exception(f"Error sanitizing provided path {provided_path}")
+                abort(400, description="Can not upload file, invalid provided path")
+
+            try:
+                provided_filename = request.values.get("filename")
+                if provided_filename:
+                    canonicalizedFilename = sanitize_filename(provided_filename)
+                    recanonicalize = True
+            except Exception:
+                _logger.exception(
+                    f"Error sanitizing provided filename {provided_filename}"
+                )
+                abort(400, description="Can not upload file, invalid provided file name")
+
+            try:
+                if recanonicalize:
+                    upload_name = f"{canonicalizedPath}/{canonicalizedFilename}"
+                    canonicalizedPath, canonicalizedFilename = fileManager.canonicalize(
+                        target, upload_name
+                    )
+
+                futurePath = fileManager.sanitize_path(target, canonicalizedPath)
+                futureFilename = fileManager.sanitize_name(target, canonicalizedFilename)
+            except Exception:
+                _logger.exception(f"Error canonicalizing {upload_name} against {target}")
+                abort(400, description="Can not upload file, invalid file name")
 
             if futureFilename is None:
                 abort(400, description="Can not upload file, invalid file name")
@@ -862,7 +888,7 @@ def uploadGcodeFile(target):
                     futureFullPathInStorage,
                     upload,
                     allow_overwrite=True,
-                    display=canonFilename,
+                    display=canonicalizedFilename,
                     user=user,
                     progress_callback=progress_callback,
                 )
@@ -1392,7 +1418,7 @@ def gcodeFileCommand(storage, path=""):
 
                 sanitized_source = fileManager.path_in_storage(storage, path)
 
-                destination = data["destination"]
+                destination = sanitize_pathnames(data["destination"])
                 if fileManager.folder_exists(
                     dst_storage, destination
                 ) and not destination.endswith("/"):
@@ -1403,7 +1429,7 @@ def gcodeFileCommand(storage, path=""):
                     dst_name = name
                 sanitized_destination = fileManager.join_path(
                     dst_storage,
-                    dst_path,
+                    fileManager.sanitize_path(dst_storage, dst_path),
                     fileManager.sanitize_name(dst_storage, dst_name),
                 )
 
@@ -1416,7 +1442,9 @@ def gcodeFileCommand(storage, path=""):
                         # destination is an existing folder and not ourselves (= display rename), we'll assume we are supposed
                         # to move filename to this folder under the same name
                         sanitized_destination = fileManager.join_path(
-                            dst_storage, destination, name
+                            dst_storage,
+                            fileManager.sanitize_path(destination),
+                            fileManager.sanitize_name(name),
                         )
 
                     if (
