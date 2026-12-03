@@ -193,6 +193,8 @@ STANDARD_BAUDRATES = [115200, 250000, 230400, 57600, 38400, 19200, 9600]
 
 SDFileData = namedtuple("SDFileData", ["name", "size", "timestamp", "longname"])
 
+BLOCKED_WHILE_STREAMING = re.compile(r"(?:^|\s)M0*(?:29|33)(?:[^0-9]|$)")
+
 
 def serialList():
     if os.name == "nt":
@@ -4649,6 +4651,13 @@ class MachineCom:
                 if not results:
                     # command is no more, return
                     return False
+            elif "source:file" in tags and BLOCKED_WHILE_STREAMING.search(cmd):
+                # Shenanigans are going on, someone is trying to send a blocked command while we are sending a file!
+                self._dual_log(
+                    f'Suppressed "{cmd}" from streamed file while streaming to printer\'s storage',
+                    level=logging.WARNING,
+                )
+                return False
             else:
                 results = [(cmd, cmd_type, gcode, subcode, tags)]
 
