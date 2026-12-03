@@ -48,7 +48,7 @@
                 element.weight = 1;
             }
         };
-        _.each(response.files, recursiveCheck);
+        _.forOwn(response, (storage) => _.each(storage.files, recursiveCheck));
     };
 
     OctoPrintFilesClient.prototype.get = function (location, entryname, opts) {
