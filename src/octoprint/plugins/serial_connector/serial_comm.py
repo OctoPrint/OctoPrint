@@ -48,7 +48,7 @@ from octoprint.util import (
     sanitize_ascii,
     to_unicode,
 )
-from octoprint.util.files import m20_timestamp_to_unix_timestamp
+from octoprint.util.files import m20_timestamp_to_unix_timestamp, sanitize_filename
 from octoprint.util.platform import get_os, set_close_exec
 
 _logger = logging.getLogger(__name__)
@@ -1605,7 +1605,9 @@ class MachineCom:
             )
         else:
             # either LFN_WRITE is supported, or this is not a gcode file
-            return os.path.basename(filename)
+            return sanitize_filename(
+                os.path.basename(filename), really_universal=True, safe_chars="-_.()[]~ "
+            )
 
     def startFileTransfer(
         self, path_or_file, filename, remote=None, special=False, tags=None
