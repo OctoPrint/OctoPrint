@@ -310,7 +310,9 @@ $(function () {
                 self.octoKlipperCompatWarning === undefined
             ) {
                 self.octoKlipperCompatWarning = new PNotify({
-                    title: "Your Connector plugins are incompatible to OctoKlipper",
+                    title: gettext(
+                        "Your Connector plugins are incompatible to OctoKlipper"
+                    ),
                     text: gettext(
                         "<p>It looks like you have OctoKlipper installed and active. Be advised that OctoKlipper is incompatible to any Connector plugins (such as Moonraker or Bambu Connector), as it replaces the connection dialog, which Connector plugins need to function.</p><p>Disable OctoKlipper to use any Connector plugins.</p>"
                     ),
