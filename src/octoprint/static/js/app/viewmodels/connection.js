@@ -63,6 +63,8 @@ $(function () {
         self.isReady = ko.observable(undefined);
         self.isLoading = ko.observable(undefined);
 
+        self.octoKlipperCompatWarning = undefined;
+
         self.connectionParametersValidated = ko.observable(true);
         self.enableConnect = ko.pureComputed(function () {
             return self.connectionParametersValidated() || !self.isErrorOrClosed();
@@ -301,6 +303,22 @@ $(function () {
             self.saveSettings(false);
             self.autoconnect(false);
             self.connectionOptionsLastUpdated(new Date().getTime());
+
+            if (
+                connectors.filter((c) => c.connector !== "serial").length &&
+                document.getElementById("sidebar_plugin_klipper_wrapper") &&
+                self.octoKlipperCompatWarning === undefined
+            ) {
+                self.octoKlipperCompatWarning = new PNotify({
+                    title: "Your Connector plugins are incompatible to OctoKlipper",
+                    text: gettext(
+                        "<p>It looks like you have OctoKlipper installed and active. Be advised that OctoKlipper is incompatible to any Connector plugins (such as Moonraker or Bambu Connector), as it replaces the connection dialog, which Connector plugins need to function.</p><p>Disable OctoKlipper to use any Connector plugins.</p>"
+                    ),
+                    hide: false,
+                    type: "error",
+                    icon: "fa fa-triangle-exclamation"
+                });
+            }
         };
 
         self.fromHistoryData = function (data) {
