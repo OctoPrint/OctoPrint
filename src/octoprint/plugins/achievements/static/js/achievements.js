@@ -312,17 +312,6 @@ $(function () {
             )
         ];
         self.showAchievement = (achievement) => {
-            if (
-                achievement.timebased &&
-                !self.settings.settings.plugins.achievements.timezone() &&
-                self.loginState.hasPermission(self.access.permissions.SETTINGS)
-            ) {
-                timezoneBlurb =
-                    `<small class="configuration-link"><a href="javascript:void(0)" onclick="OctoPrint.coreui.viewmodels.achievementsViewModel.showTimezoneConfig()">` +
-                    gettext("Configure timezone...") +
-                    "</a></small>";
-            }
-
             let html = `<div class="achievement"><div class="achievement-logo"><svg viewBox="0 0 24 24"><use href="#achievement-logo-${achievement.logo}"></use></svg></div><div class="achievement-content"><strong>${achievement.name}</strong><br />${achievement.description}</div></div>`;
             if (achievement.nag) {
                 const idx = Math.floor(Math.random() * self.CALLS_TO_ACTION.length);

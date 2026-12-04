@@ -117,7 +117,7 @@ $(function () {
 
             const container = $(`<div class="accordion-group"></div>`);
             const heading = $(
-                `<div class="accordion-heading"><a role="heading" aria-level="2" aria-label="{{ title|edq }}" class="accordion-toggle" data-toggle="collapse" data-parent="#mfa-options" href="#mfa-form-${mfa}">${title}</a></div>`
+                `<div class="accordion-heading"><a role="heading" aria-level="2" aria-label="${title.replace(/"/g, '\\"')}" class="accordion-toggle" data-toggle="collapse" data-parent="#mfa-options" href="#mfa-form-${mfa}">${title}</a></div>`
             );
             const body = $(
                 `<div class="accordion-body collapse in" id="mfa-form-${mfa}">${form}</div>`

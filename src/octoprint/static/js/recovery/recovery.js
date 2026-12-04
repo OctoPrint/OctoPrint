@@ -310,12 +310,10 @@ $(function () {
             if (event === "plugin" && data.plugin === "backup") {
                 switch (data.data.type) {
                     case "logline": {
-                        self.workLoglines.push(
-                            self._preprocessLine({
-                                line: data.data.line,
-                                stream: data.data.stream
-                            })
-                        );
+                        self.workLoglines.push({
+                            line: data.data.line,
+                            stream: data.data.stream
+                        });
                         break;
                     }
                     case "backup_started": {
