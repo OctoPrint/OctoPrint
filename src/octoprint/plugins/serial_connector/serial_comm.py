@@ -3637,8 +3637,12 @@ class MachineCom:
                         f"Unexpected error while setting up serial port {p} @ {b}"
                     )
 
-        error_text = "No more candidates to test, and no working port/baudrate combination detected."
-        self._trigger_error(error_text, "autodetect")
+        self._trigger_error(
+            "No more candidates to test, and no working port/baudrate combination detected.",
+            "autodetect",
+            close=False,
+        )
+        self.close()
 
     def _finish_heatup(self):
         if self._heating:

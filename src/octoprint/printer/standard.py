@@ -156,6 +156,7 @@ class Printer(PrinterMixin, ConnectedPrinterListenerMixin):
         # comm
         self._connection: ConnectedPrinter = None
         self._last_connected_connector: str = "unknown"
+        self._last_error: str = ""
 
         # callbacks
         self._callbacks = []
@@ -988,10 +989,9 @@ class Printer(PrinterMixin, ConnectedPrinterListenerMixin):
         return state.name
 
     def get_error(self):
-        if self._connection is None:
-            return ""
-        else:
-            return self._connection.get_error()
+        if self._connection is not None:
+            self._last_error = self._connection.get_error()
+        return self._last_error
 
     def get_current_data(self, *args, **kwargs):
         return util.thaw_frozendict(self._stateMonitor.get_current_data())
@@ -1733,6 +1733,8 @@ class Printer(PrinterMixin, ConnectedPrinterListenerMixin):
             state_string = self.get_state_string()
         if error_string is None:
             error_string = self.get_error()
+        else:
+            self._last_error = error_string
 
         self._stateMonitor.set_state(
             self._dict(
