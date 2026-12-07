@@ -1,0 +1,233 @@
+name: "Upstream sync"
+
+# Daily merge of upstream OctoPrint's dev branch into this fork's dev branch.
+# The result is proposed through a single pull request whose branch is rebuilt
+# on every run, so an open sync pull request is updated instead of duplicated.
+#
+# If the merge conflicts, the `merge-resolver` OpenCode agent in
+# .opencode/agents/ resolves the conflicts before the pull request is updated.
+# OpenCode only runs on runs that actually hit conflicts.
+#
+# Pull requests created with the default GITHUB_TOKEN do not trigger other
+# workflows. Define a SYNC_TOKEN secret (fine-grained PAT with "Contents" and
+# "Pull requests" write access) if the sync pull request should run CI.
+#
+# Needs an OPENCODE_API_KEY secret (OpenCode Go key) for conflict resolution.
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: upstream-sync
+  cancel-in-progress: false
+
+env:
+  UPSTREAM_REPOSITORY: OctoPrint/OctoPrint
+  UPSTREAM_BRANCH: dev
+  TARGET_BRANCH: dev
+  SYNC_BRANCH: upstream-sync/dev
+  PR_TITLE: "chore(upstream): merge latest OctoPrint dev"
+  REPOSITORY: ${{ github.repository }}
+  SYNC_AGENT: merge-resolver
+  SYNC_MODEL: opencode-go/deepseek-v4.1-flash
+
+jobs:
+  sync:
+    name: Merge upstream dev
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Configure git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Fetch upstream and target branch
+        run: |
+          git remote add upstream "https://github.com/${UPSTREAM_REPOSITORY}.git" || \
+            git remote set-url upstream "https://github.com/${UPSTREAM_REPOSITORY}.git"
+          git fetch --no-tags upstream "refs/heads/${UPSTREAM_BRANCH}:refs/remotes/upstream/${UPSTREAM_BRANCH}"
+          git fetch --no-tags origin "+refs/heads/${TARGET_BRANCH}:refs/remotes/origin/${TARGET_BRANCH}"
+
+      - name: Check for new upstream commits
+        id: check
+        run: |
+          if git merge-base --is-ancestor "upstream/${UPSTREAM_BRANCH}" "origin/${TARGET_BRANCH}"; then
+            echo "up_to_date=true" >> "$GITHUB_OUTPUT"
+            echo "No new commits on ${UPSTREAM_REPOSITORY} ${UPSTREAM_BRANCH}; nothing to do." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          commits=$(git rev-list --count "origin/${TARGET_BRANCH}..upstream/${UPSTREAM_BRANCH}")
+          echo "up_to_date=false" >> "$GITHUB_OUTPUT"
+          echo "${commits} new upstream commit(s) to merge." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Merge upstream
+        id: merge
+        if: steps.check.outputs.up_to_date == 'false'
+        run: |
+          CONFLICT_FILE="${RUNNER_TEMP}/conflicted-files.txt"
+          git switch --create "${SYNC_BRANCH}" "origin/${TARGET_BRANCH}"
+
+          if git merge --no-ff --no-edit \
+              -m "Merge upstream ${UPSTREAM_REPOSITORY} ${UPSTREAM_BRANCH}" \
+              "upstream/${UPSTREAM_BRANCH}"; then
+            echo "conflicted=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          conflicted=$(git diff --name-only --diff-filter=U)
+          if [ -z "${conflicted}" ]; then
+            git merge --abort
+            echo "::error::Merge failed without reporting conflicts; check the job log."
+            exit 1
+          fi
+
+          printf '%s\n' "${conflicted}" > "${CONFLICT_FILE}"
+          echo "conflicted=true" >> "$GITHUB_OUTPUT"
+
+          {
+            echo "## Merge conflicts"
+            echo
+            echo "Conflicts in:"
+            echo
+            echo "${conflicted}" | sed "s/^/- /"
+            echo
+            echo "Asking the OpenCode agent to resolve them."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Install OpenCode
+        if: steps.merge.outputs.conflicted == 'true'
+        run: |
+          # Pinned: the agent file, flags and model ID are verified against this version.
+          npm install -g @opencode/cli@2.4.5
+          opencode --version
+
+      - name: Resolve conflicts with OpenCode
+        if: steps.merge.outputs.conflicted == 'true'
+        timeout-minutes: 10
+        env:
+          OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
+        run: |
+          CONFLICT_FILE="${RUNNER_TEMP}/conflicted-files.txt"
+          if [ -z "${OPENCODE_API_KEY}" ]; then
+            git merge --abort
+            echo "::error::OPENCODE_API_KEY is not set, cannot resolve merge conflicts automatically."
+            exit 1
+          fi
+
+          files=$(tr "\n" " " < "${CONFLICT_FILE}")
+          opencode --standalone run \
+            --agent "${SYNC_AGENT}" \
+            --model "${SYNC_MODEL}" \
+            --auto \
+            --archived \
+            --title "Resolve upstream sync conflicts" \
+            "Resolve the merge conflicts in these files: ${files} Follow the repository policy in your system prompt. Leave the resolved files in the working tree and do not commit."
+
+      - name: Verify and commit the merge
+        if: steps.merge.outputs.conflicted == 'true'
+        run: |
+          CONFLICT_FILE="${RUNNER_TEMP}/conflicted-files.txt"
+          markers=0
+          while IFS= read -r file; do
+            if grep -nE "^(<<<<<<< |>>>>>>> )" -- "${file}"; then
+              markers=1
+            fi
+          done < "${CONFLICT_FILE}"
+          if [ "${markers}" -ne 0 ]; then
+            echo "::error::Conflict markers remain after resolution."
+            git merge --abort
+            exit 1
+          fi
+
+          changed=$(git diff --name-only)
+          untracked=$(git ls-files --others --exclude-standard)
+          unexpected=$(printf '%s\n%s\n' "${changed}" "${untracked}" | sed "/^$/d" | grep -vxF -f "${CONFLICT_FILE}" || true)
+          if [ -n "${unexpected}" ]; then
+            echo "::error::OpenCode modified files outside the conflict list."
+            echo "${unexpected}" | sed "s/^/- /" >> "$GITHUB_STEP_SUMMARY"
+            git merge --abort
+            exit 1
+          fi
+
+          git add -A
+
+          left=$(git diff --name-only --diff-filter=U)
+          if [ -n "${left}" ]; then
+            echo "::error::Unmerged paths remain after staging the resolution."
+            echo "${left}" | sed "s/^/- /" >> "$GITHUB_STEP_SUMMARY"
+            git merge --abort
+            exit 1
+          fi
+
+          git commit --no-edit
+          echo "Conflicts resolved and merge committed." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Push sync branch
+        if: steps.check.outputs.up_to_date == 'false'
+        env:
+          GH_TOKEN: ${{ secrets.SYNC_TOKEN || secrets.GITHUB_TOKEN }}
+        run: |
+          git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${REPOSITORY}"
+          if git ls-remote --exit-code --heads origin "${SYNC_BRANCH}" > /dev/null 2>&1; then
+            git fetch --no-tags origin "+refs/heads/${SYNC_BRANCH}:refs/remotes/origin/${SYNC_BRANCH}"
+          fi
+          git push --force-with-lease origin "HEAD:refs/heads/${SYNC_BRANCH}"
+
+      - name: Create or update pull request
+        if: steps.check.outputs.up_to_date == 'false'
+        env:
+          GH_TOKEN: ${{ secrets.SYNC_TOKEN || secrets.GITHUB_TOKEN }}
+          CONFLICT_RESOLVED: ${{ steps.merge.outputs.conflicted }}
+        run: |
+          total=$(git rev-list --count "origin/${TARGET_BRANCH}..upstream/${UPSTREAM_BRANCH}")
+          git log --no-merges -n 40 --format="- %h %s" "origin/${TARGET_BRANCH}..upstream/${UPSTREAM_BRANCH}" > commits.md
+
+          {
+            echo "Automated daily merge of upstream OctoPrint ${UPSTREAM_BRANCH} into ${TARGET_BRANCH}."
+            echo
+            echo "Upstream: https://github.com/${UPSTREAM_REPOSITORY}/tree/${UPSTREAM_BRANCH}"
+            echo
+            if [ "${CONFLICT_RESOLVED}" = "true" ]; then
+              echo "> [!WARNING]"
+              echo "> This merge had conflicts. The merge-resolver OpenCode agent (${SYNC_MODEL}) resolved them automatically; review the conflicted files before merging."
+              echo
+            fi
+            echo "### Upstream commits (${total})"
+            echo
+            cat commits.md
+            if [ "${total}" -gt 40 ]; then
+              echo "- ... and $((total - 40)) more"
+            fi
+            echo
+            echo "---"
+            echo
+            echo "Maintained by .github/workflows/upstream-sync.yml. The ${SYNC_BRANCH} branch is rebuilt on every run, so commits pushed to it directly are overwritten. If the workflow fails on a conflict, merge upstream locally, commit the resolution to ${TARGET_BRANCH}, and re-run the workflow."
+          } > pr-body.md
+
+          number=$(gh pr list --head "${SYNC_BRANCH}" --base "${TARGET_BRANCH}" --state open --json number --jq ".[0].number")
+
+          if [ -n "${number}" ]; then
+            gh pr edit "${number}" --title "${PR_TITLE}" --body-file pr-body.md
+            echo "Updated pull request #${number}: https://github.com/${REPOSITORY}/pull/${number}" >> "$GITHUB_STEP_SUMMARY"
+          else
+            gh pr create \
+              --base "${TARGET_BRANCH}" \
+              --head "${SYNC_BRANCH}" \
+              --title "${PR_TITLE}" \
+              --body-file pr-body.md >> "$GITHUB_STEP_SUMMARY"
+          fi
