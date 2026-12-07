@@ -331,26 +331,6 @@ class LocalFileStorage(StorageInterface):
             path = self.basefolder
             base = ""
 
-        def strip_children(nodes: dict[str, StorageEntry]) -> dict[str, StorageEntry]:
-            result = {}
-            for key, node in nodes.items():
-                if isinstance(node, StorageFolder):
-                    node = copy.copy(node)
-                    node.children = {}
-                result[key] = node
-            return result
-
-        def strip_grandchildren(
-            nodes: dict[str, StorageEntry],
-        ) -> dict[str, StorageEntry]:
-            result = {}
-            for key, node in nodes.items():
-                if isinstance(node, StorageFolder):
-                    node = copy.copy(node)
-                    node.children = strip_children(node.children)
-                result[key] = node
-            return result
-
         def apply_filter(
             nodes: dict[str, StorageEntry], filter_func: Callable
         ) -> dict[str, StorageEntry]:
@@ -363,12 +343,17 @@ class LocalFileStorage(StorageInterface):
                     result[key] = node
             return result
 
-        result = self._list_folder(path, base=base, force_refresh=force_refresh)
-        if not recursive:
-            if level > 0:
-                result = strip_grandchildren(result)
-            else:
-                result = strip_children(result)
+        # Folders are only enriched as deep as the caller needs them. Without
+        # this, even a non-recursive listing walks the whole subtree just to
+        # throw the children away again afterwards.
+        if recursive:
+            depth = None
+        else:
+            depth = max(0, min(level, 1))
+
+        result = self._list_folder(
+            path, base=base, force_refresh=force_refresh, depth=depth
+        )
         if callable(filter):
             result = apply_filter(result, filter)
         return result
@@ -1226,13 +1211,25 @@ class LocalFileStorage(StorageInterface):
         log_enter=True,
     )
     def _list_folder(
-        self, path, base="", force_refresh=False, fill_cache=True, **kwargs
+        self,
+        path,
+        base="",
+        force_refresh=False,
+        fill_cache=True,
+        depth=None,
+        **kwargs,
     ) -> dict[str, StorageEntry]:
+        # A depth limited listing must not use the (unlimited) file list cache:
+        # validating it would require a full recursive scan of the subtree and
+        # caching the shallow result under the same key would poison it.
+        use_cache = depth is None
+
         with self._filelist_cache_mutex:
-            cache = self._filelist_cache.get(path)
-            lm = self.last_modified(path, recursive=True)
-            if not force_refresh and cache and cache[0] >= lm:
-                return self._enrich_folders(cache[1])
+            if use_cache:
+                cache = self._filelist_cache.get(path)
+                lm = self.last_modified(path, recursive=True)
+                if not force_refresh and cache and cache[0] >= lm:
+                    return self._enrich_folders(cache[1])
 
             metadata = self._get_metadata(path)
             if not metadata:
@@ -1247,7 +1244,9 @@ class LocalFileStorage(StorageInterface):
                         # no hidden files and folders
                         continue
 
-                    entry, dirty = self._prep_storage_entry(base + entry.name, metadata)
+                    entry, dirty = self._prep_storage_entry(
+                        base + entry.name, metadata, depth=depth
+                    )
                     if not entry:
                         # error while trying to fetch file metadata, that might be thanks to file already having
                         # been moved or deleted - ignore it and continue
@@ -1255,7 +1254,7 @@ class LocalFileStorage(StorageInterface):
                     result[entry.name] = entry
                     metadata_dirty = metadata_dirty or dirty
 
-                if fill_cache:
+                if fill_cache and use_cache:
                     self._filelist_cache[path] = (
                         lm,
                         result,
@@ -1271,6 +1270,7 @@ class LocalFileStorage(StorageInterface):
         path: str,
         metadata: dict,
         force_refresh: bool = False,
+        depth: int | None = None,
     ) -> tuple[StorageEntry | None, bool]:
         try:
             path_on_disk = self.path_on_disk(path)
@@ -1327,7 +1327,7 @@ class LocalFileStorage(StorageInterface):
                     storage_entry.date = int(stat.st_mtime)
 
                     storage_entry = self._enrich_folder(
-                        storage_entry, force_refresh=force_refresh
+                        storage_entry, force_refresh=force_refresh, depth=depth
                     )
 
                     return storage_entry, metadata_dirty
@@ -1579,7 +1579,7 @@ class LocalFileStorage(StorageInterface):
         return total_size
 
     def _enrich_folder(
-        self, folder: StorageFolder, force_refresh: bool = False
+        self, folder: StorageFolder, force_refresh: bool = False, depth: int | None = None
     ) -> StorageFolder:
         assert isinstance(folder, StorageFolder)
 
@@ -1597,20 +1597,31 @@ class LocalFileStorage(StorageInterface):
         )
 
         # ... then enrich that
-        folder.children = self._list_folder(
-            path_on_disk, base=path + "/", force_refresh=force_refresh
-        )
+        if depth is not None and depth <= 0:
+            folder.children = {}
+        else:
+            folder.children = self._list_folder(
+                path_on_disk,
+                base=path + "/",
+                force_refresh=force_refresh,
+                depth=None if depth is None else depth - 1,
+            )
         folder.size = self.get_size(path_on_disk)
 
         return folder
 
     def _enrich_folders(
-        self, nodes: dict[str, StorageEntry], force_refresh: bool = False
+        self,
+        nodes: dict[str, StorageEntry],
+        force_refresh: bool = False,
+        depth: int | None = None,
     ) -> dict[str, StorageEntry]:
         enriched = {}
         for key, value in nodes.items():
             if isinstance(value, StorageFolder):
-                enriched[key] = self._enrich_folder(value, force_refresh=force_refresh)
+                enriched[key] = self._enrich_folder(
+                    value, force_refresh=force_refresh, depth=depth
+                )
             else:
                 enriched[key] = value
         return enriched
@@ -1656,7 +1667,10 @@ class LocalFileStorage(StorageInterface):
 
         entry_data.update(additional_metadata)
 
-        metadata = copy.copy(metadata)
+        # Update the metadata in place so a caller passing its own dict (and
+        # saving it afterwards) actually persists the new entry. Copying here
+        # made every listing see the entry as missing and rewrite the metadata
+        # file, which in turn kept changing its mtime and with it the ETag.
         metadata[entry] = entry_data
 
         if save:

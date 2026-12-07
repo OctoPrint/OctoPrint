@@ -79,10 +79,17 @@
 
       ``force`` parameter added
 
+   .. versionchanged:: 2.1.0
+
+      ``opts.path`` added
+
    :param string location: The location for which to retrieve the list
    :param bool recursively: Whether to list the files recursively (including all sub folders, true) or not (false, default)
    :param bool force: Whether to force refresh the file list from the storage
-   :param object opts: Additional options for the request
+   :param object opts: Additional options for the request. Can contain ``force`` (same as the ``force``
+                       parameter) and ``path``, the folder within ``location`` whose entries should be
+                       returned (defaults to the root folder). Folders in a non-recursive listing only
+                       carry their direct children when ``recursively`` is set.
    :returns Promise: A `jQuery Promise <http://api.jquery.com/Types/#Promise>`_ for the request's response
 
 .. js:function:: select(location, path, print, opts)

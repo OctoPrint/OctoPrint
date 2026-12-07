@@ -60,7 +60,16 @@ _DATA_FORMAT_VERSION = "v3"
 _logger = logging.getLogger(__name__)
 
 
-def _create_lastmodified(path, recursive):
+def _is_recursive():
+    return request.values.get("recursive", "false") in valid_boolean_trues
+
+
+def _subpath():
+    """The optional ``path`` query parameter, scoping a listing to a sub folder."""
+    return request.values.get("path") or None
+
+
+def _create_lastmodified(path, recursive, subpath=None):
     path = path[len("/api/files") :]
     if path.startswith("/"):
         path = path[1:]
@@ -70,7 +79,9 @@ def _create_lastmodified(path, recursive):
         lms = [0]
         for storage in fileManager.registered_storages:
             try:
-                lms.append(fileManager.last_modified(storage, recursive=recursive))
+                lms.append(
+                    fileManager.last_modified(storage, path=subpath, recursive=recursive)
+                )
             except octoprint.filemanager.NoSuchStorage:
                 pass
             except Exception:
@@ -94,6 +105,9 @@ def _create_lastmodified(path, recursive):
             storage = path
             path_in_storage = None
 
+        if subpath:
+            path_in_storage = subpath
+
         try:
             return fileManager.last_modified(
                 storage, path=path_in_storage, recursive=recursive
@@ -111,9 +125,9 @@ def _create_lastmodified(path, recursive):
         return None
 
 
-def _create_etag(path, filter=None, recursive=False, lm=None):
+def _create_etag(path, filter=None, recursive=False, lm=None, subpath=None):
     if lm is None:
-        lm = _create_lastmodified(path, recursive)
+        lm = _create_lastmodified(path, recursive, subpath=subpath)
 
     if lm is None:
         return None
@@ -127,7 +141,9 @@ def _create_etag(path, filter=None, recursive=False, lm=None):
         # all storages involved
         for storage in sorted(fileManager.registered_storages):
             try:
-                storage_hashes.append(fileManager.hash(storage, recursive=recursive))
+                storage_hashes.append(
+                    fileManager.hash(storage, path=subpath, recursive=recursive)
+                )
             except octoprint.filemanager.NoSuchStorage:
                 pass
             except Exception:
@@ -141,6 +157,9 @@ def _create_etag(path, filter=None, recursive=False, lm=None):
         else:
             storage = path
             path_in_storage = None
+
+        if subpath:
+            path_in_storage = subpath
 
         try:
             storage_hashes.append(
@@ -163,6 +182,7 @@ def _create_etag(path, filter=None, recursive=False, lm=None):
     hash_update(",".join(storage_hashes))
     hash_update(str(filter))
     hash_update(str(recursive))
+    hash_update(str(subpath))
 
     hash_update(_DATA_FORMAT_VERSION)  # increment version if we change the API format
 
@@ -176,18 +196,16 @@ def _create_etag(path, filter=None, recursive=False, lm=None):
     etag_factory=lambda lm=None: _create_etag(
         request.path,
         request.values.get("filter", False),
-        request.values.get("recursive", False),
+        _is_recursive(),
         lm=lm,
     ),
-    lastmodified_factory=lambda: _create_lastmodified(
-        request.path, request.values.get("recursive", False)
-    ),
+    lastmodified_factory=lambda: _create_lastmodified(request.path, _is_recursive()),
     unless=lambda: request.values.get("force", "false") in valid_boolean_trues
     or request.values.get("_refresh", "false") in valid_boolean_trues,
 )
 def readGcodeFiles():  # pre 2.0.0
     filter = request.values.get("filter", False)
-    recursive = request.values.get("recursive", "false") in valid_boolean_trues
+    recursive = _is_recursive()
     force = request.values.get("force", "false") in valid_boolean_trues
 
     files = []
@@ -220,18 +238,16 @@ def readGcodeFiles():  # pre 2.0.0
     etag_factory=lambda lm=None: _create_etag(
         request.path,
         request.values.get("filter", False),
-        request.values.get("recursive", False),
+        _is_recursive(),
         lm=lm,
     ),
-    lastmodified_factory=lambda: _create_lastmodified(
-        request.path, request.values.get("recursive", False)
-    ),
+    lastmodified_factory=lambda: _create_lastmodified(request.path, _is_recursive()),
     unless=lambda: request.values.get("force", "false") in valid_boolean_trues
     or request.values.get("_refresh", "false") in valid_boolean_trues,
 )
 def readGcodeFiles_post_2_0_0():  # 2.0.0+
     filter = request.values.get("filter", False)
-    recursive = request.values.get("recursive", "false") in valid_boolean_trues
+    recursive = _is_recursive()
     force = request.values.get("force", "false") in valid_boolean_trues
 
     storages: dict[str, apischema.ApiStorageData] = {}
@@ -332,11 +348,12 @@ def runFilesTest():
     etag_factory=lambda lm=None: _create_etag(
         request.path,
         request.values.get("filter", False),
-        request.values.get("recursive", False),
+        _is_recursive(),
         lm=lm,
+        subpath=_subpath(),
     ),
     lastmodified_factory=lambda: _create_lastmodified(
-        request.path, request.values.get("recursive", False)
+        request.path, _is_recursive(), subpath=_subpath()
     ),
     unless=lambda: request.values.get("force", "false") in valid_boolean_trues
     or request.values.get("_refresh", "false") in valid_boolean_trues,
@@ -344,15 +361,20 @@ def runFilesTest():
 def readGcodeFilesForOrigin(origin):
     try:
         filter = request.values.get("filter", False)
-        recursive = request.values.get("recursive", "false") in valid_boolean_trues
+        recursive = _is_recursive()
         force = request.values.get("force", "false") in valid_boolean_trues
+        subpath = _subpath()
 
         storage_meta = fileManager.registered_storage_meta.get(origin)
         if storage_meta is None:
             abort(404)
 
         files = _getFileList(
-            origin, filter=filter, recursive=recursive, allow_from_cache=not force
+            origin,
+            path=subpath,
+            filter=filter,
+            recursive=recursive,
+            allow_from_cache=not force,
         )
         usage = fileManager.get_usage(origin)
 
@@ -401,7 +423,7 @@ def readGcodeFile(target, filename):
         if not _validate_filename(target, filename):
             abort(404)
 
-        recursive = request.values.get("recursive", "false") in valid_boolean_trues
+        recursive = _is_recursive()
 
         file = _getFileDetails(target, filename, recursive=recursive)
         if not file:
@@ -453,31 +475,48 @@ def _getFileList(
             entry.name, type=filter, tree=extension_tree
         )
 
-    with _file_cache_mutex:
-        cache_key = f"{origin}:{path}:{recursive}:{filter}"
-        files, lastmodified, storage_hash = _file_cache.get(cache_key, ([], None, None))
-        # recursive needs to be True for so we get lastmodified & hash of whole subtree - #3422
-        if (
-            not allow_from_cache
-            or storage_hash is None
-            or storage_hash != fileManager.hash(origin, path=path, recursive=True)
-            or lastmodified is None
-            or lastmodified < fileManager.last_modified(origin, path=path, recursive=True)
-        ):
-            files = list(
-                fileManager.list_storage_entries(
-                    locations=[origin],
-                    path=path,
-                    filter=filter_func,
-                    recursive=recursive,
-                    level=level,
-                    force_refresh=not allow_from_cache,
+    if recursive:
+        # Only fully recursive listings are cached, and only they need a hash
+        # and last modified check over the whole subtree. A shallow listing is
+        # cheap enough to generate on every request and validating a cache for
+        # it would require the very recursive scan we are trying to avoid.
+        with _file_cache_mutex:
+            cache_key = f"{origin}:{path}:{level}:{filter}"
+            files, storage_hash = _file_cache.get(cache_key, ([], None))
+
+            # The hash already covers the recursive last modified value and the
+            # storage's activity marker, so a second last_modified pass would be
+            # redundant.
+            current_hash = fileManager.hash(origin, path=path, recursive=True)
+
+            if not allow_from_cache or storage_hash != current_hash:
+                files = list(
+                    fileManager.list_storage_entries(
+                        locations=[origin],
+                        path=path,
+                        filter=filter_func,
+                        recursive=True,
+                        level=level,
+                        force_refresh=not allow_from_cache,
+                    )
+                    .get(origin, {})
+                    .values()
                 )
-                .get(origin, {})
-                .values()
+                _file_cache[cache_key] = (files, current_hash)
+
+    else:
+        files = list(
+            fileManager.list_storage_entries(
+                locations=[origin],
+                path=path,
+                filter=filter_func,
+                recursive=False,
+                level=level,
+                force_refresh=not allow_from_cache,
             )
-            lastmodified = fileManager.last_modified(origin, path=path, recursive=True)
-            _file_cache[cache_key] = (files, lastmodified, storage_hash)
+            .get(origin, {})
+            .values()
+        )
 
     return _analyse_and_convert_recursively(origin, files, extension_tree=extension_tree)
 

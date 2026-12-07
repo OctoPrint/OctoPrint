@@ -594,6 +594,7 @@ Retrieve data of specific storage
          :param storage: The storage from which to retrieve the files. Must be one of the currently registered storages.
          :param force: If set to ``true``, forces a refresh, overriding the cache.
          :param recursive: If set to ``true``, return all files and folders recursively. Otherwise only return items on same level.
+         :param path: The folder within ``storage`` whose entries should be returned. Defaults to the storage's root folder.
          :statuscode 200: No error
          :statuscode 404: If `storage` is not one of the registered storages (stock: ``local``, ``printer``)
 
@@ -666,6 +667,7 @@ Retrieve data of specific storage
                            referring to files stored on the printer's internal storage (if available).
          :param force: If set to ``true``, forces a refresh, overriding the cache.
          :param recursive: If set to ``true``, return all files and folders recursively. Otherwise only return items on same level.
+         :param path: The folder within ``storage`` whose entries should be returned. Defaults to the storage's root folder. The direct children of folders in the response are then only included if ``recursive`` is set.
          :statuscode 200: No error
          :statuscode 404: If ``storage`` is unknown
 

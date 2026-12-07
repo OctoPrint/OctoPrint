@@ -76,22 +76,25 @@
         opts
     ) {
         let force;
+        let path;
         if (typeof opts === "boolean") {
             force = opts;
             opts = {};
         } else {
-            force = false;
+            force = (opts && opts.force) || false;
+            path = opts && opts.path;
         }
 
         recursively = recursively || false;
         force = force || false;
 
+        const query = {recursive: recursively, force: force};
+        if (path) {
+            query.path = path;
+        }
+
         return this.base
-            .getWithQuery(
-                resourceForLocation(location),
-                {recursive: recursively, force: force},
-                opts
-            )
+            .getWithQuery(resourceForLocation(location), query, opts)
             .done(preProcessList);
     };
 

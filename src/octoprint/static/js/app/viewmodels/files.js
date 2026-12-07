@@ -321,6 +321,106 @@ $(function () {
             self._toLocalStorage();
         });
 
+        //~~ Lazy folder handling
+        //
+        // Only the entries of the currently shown folder are requested from the
+        // server. Folder contents are loaded the first time they are needed and
+        // then cached here until the next full refresh invalidates them.
+
+        self._startupComplete = false;
+        self._initialDataPending = false;
+        self._folderContents = {};
+        self._folderLoads = {};
+        self._fullTreeLoaded = {};
+        self._fullTreeLoads = {};
+
+        const folderKey = (storage, path) => storage + ":" + (path || "");
+
+        const prepareEntries = (storage, path, entries, recursive) => {
+            entries = entries || [];
+            _.each(entries, (entry) => {
+                if (entry.type !== "folder") return;
+                entry.loaded = !!recursive;
+                entry.children = entry.children || [];
+            });
+            self._folderContents[folderKey(storage, path)] = entries;
+            return entries;
+        };
+
+        self._loadFolder = (storage, path, force) => {
+            path = path || "";
+            const key = folderKey(storage, path);
+
+            if (!force && self._folderContents[key] !== undefined) {
+                return $.Deferred().resolve(self._folderContents[key]).promise();
+            }
+            if (self._folderLoads[key] !== undefined) {
+                return self._folderLoads[key];
+            }
+
+            const deferred = $.Deferred();
+            self._folderLoads[key] = deferred.promise();
+            OctoPrint.files
+                .listForLocation(storage, false, {path: path, force: !!force})
+                .done((data) => {
+                    deferred.resolve(prepareEntries(storage, path, data.files, false));
+                })
+                .fail((xhr, status, error) => {
+                    deferred.reject(xhr, status, error);
+                })
+                .always(() => {
+                    delete self._folderLoads[key];
+                });
+            return deferred.promise();
+        };
+
+        self._loadFullTree = (storage, path) => {
+            path = path || "";
+            const key = folderKey(storage, path);
+
+            if (self._fullTreeLoaded[key]) {
+                return $.Deferred().resolve(self._folderContents[key]).promise();
+            }
+            if (self._fullTreeLoads[key] !== undefined) {
+                return self._fullTreeLoads[key];
+            }
+
+            const deferred = $.Deferred();
+            self._fullTreeLoads[key] = deferred.promise();
+            OctoPrint.files
+                .listForLocation(storage, true, {path: path})
+                .done((data) => {
+                    const entries = prepareEntries(storage, path, data.files, true);
+
+                    if (path === "") {
+                        const storageFiles = self.storageFiles();
+                        if (storageFiles[storage] !== undefined) {
+                            storageFiles[storage].files = entries;
+                            self.storageFiles(storageFiles);
+                        }
+                    }
+
+                    const markLoaded = (nodes) => {
+                        _.each(nodes, (node) => {
+                            if (node.type !== "folder") return;
+                            node.loaded = true;
+                            markLoaded(node.children || []);
+                        });
+                    };
+                    markLoaded(entries);
+
+                    self._fullTreeLoaded[key] = true;
+                    deferred.resolve(entries);
+                })
+                .fail((xhr, status, error) => {
+                    deferred.reject(xhr, status, error);
+                })
+                .always(() => {
+                    delete self._fullTreeLoads[key];
+                });
+            return deferred.promise();
+        };
+
         self.uploadProgressText = ko.observable();
         self.uploadProgressPercentage = ko.observable();
         self.uploadProgressActive = ko.observable();
@@ -650,72 +750,73 @@ $(function () {
             }
 
             self.refreshing(true);
-            return (self._otherRequestInProgress = OctoPrint.files
-                .list(true, force)
-                .done(function (response) {
-                    self.fromResponse(response, {
-                        focus: self._filesToFocus,
-                        switchToPath: self._switchToPath
-                    });
-                })
-                .fail(function () {
-                    self.allItems(undefined);
-                    self.listHelper.updateItems([]);
-                })
+
+            const promise = OctoPrint.files
+                .list(false, force)
+                .then(
+                    (response) =>
+                        self.fromResponse(response, {
+                            focus: self._filesToFocus,
+                            switchToPath: self._switchToPath,
+                            force: force
+                        }),
+                    (xhr, status, error) => {
+                        self._folderContents = {};
+                        self._folderLoads = {};
+                        self._fullTreeLoaded = {};
+                        self._fullTreeLoads = {};
+                        self.storageFiles({});
+                        self.listHelper.updateItems([]);
+                        return $.Deferred().reject(xhr, status, error).promise();
+                    }
+                )
                 .always(function () {
                     self.refreshing(false);
                     self._otherRequestInProgress = undefined;
                     self._filesToFocus = [];
                     self._switchToPath = undefined;
-                }));
+                });
+
+            return (self._otherRequestInProgress = promise);
         };
+
+        // Bulk events (e.g. the analysis backlog finishing one file at a time
+        // on startup) must not each trigger a refresh of the file list.
+        self._requestDataDebounced = _.debounce(function () {
+            self.requestData();
+        }, 1000);
 
         self.fromResponse = function (response, params) {
             const focus = params ? params.focus || [] : [];
             const switchToPath = params ? params.switchToPath : undefined;
+            const force = params ? params.force : false;
+
+            // A full refresh invalidates everything we know about sub folders,
+            // they will be fetched again on demand.
+            self._folderContents = {};
+            self._folderLoads = {};
+            self._fullTreeLoaded = {};
+            self._fullTreeLoads = {};
 
             self.storageFiles(response);
-
-            // Sanity check file list - see #2572
-            let nonrecursive = false;
-            Object.keys(response).forEach((storage) => {
-                nonrecursive =
-                    nonrecursive ||
-                    (response[storage].files &&
-                        response[storage].files.some(
-                            (entry) =>
-                                entry.type === "folder" && entry.children === undefined
-                        ));
+            _.forOwn(response, (storage, key) => {
+                prepareEntries(key, "", (storage && storage.files) || [], false);
             });
-            if (nonrecursive) {
-                log.error(
-                    "At least one folder doesn't have a 'children' element defined. That means the file list request " +
-                        "wasn't actually made with 'recursive=true' in the query.\n\n" +
-                        "This can happen on wrong reverse proxy configs that " +
-                        "swallow up query parameters, see https://github.com/OctoPrint/OctoPrint/issues/2572"
-                );
-            }
 
-            if (!switchToPath) {
-                const currentPath = self.currentPath();
-                if (currentPath === undefined) {
-                    self.currentPath("");
-                    self.listHelper.updateItems(
-                        self.itemsForStorage(self.currentStorage())
-                    );
+            let storage = self.currentStorage();
+            let path = self.currentPath();
+
+            if (switchToPath) {
+                const separator = switchToPath.indexOf(":");
+                if (separator >= 0) {
+                    storage = switchToPath.substring(0, separator);
+                    path = switchToPath.substring(separator + 1);
                 } else {
-                    // if we have a current path, make sure we stay on it
-                    self.changeFolderByPath(currentPath);
+                    path = switchToPath;
                 }
-            } else {
-                let storage = self.currentStorage();
-                if (switchToPath.indexOf(":") >= 0) {
-                    [storage, switchToPath] = switchToPath.split(":", 1);
-                }
-                self.changeFolderByPath(switchToPath, storage);
             }
 
-            if (focus.length) {
+            return self.changeFolderByPath(path, storage, force).done(function () {
                 _.each(focus, function (focusItem, index) {
                     // got a file to scroll to
                     var entryElement = self.getEntryElement({
@@ -740,9 +841,7 @@ $(function () {
                         element.addClass("highlight");
                     }
                 });
-            }
-
-            self.highlightCurrentFile();
+            });
         };
 
         self.changeStorage = (key) => {
@@ -757,36 +856,49 @@ $(function () {
         };
 
         self.changeFolder = function (data) {
-            if (data.children === undefined) {
-                log.error(
-                    "Can't switch to folder '" + data.path + "', no children available"
-                );
-                return;
+            if (!data) return;
+
+            if (data.loaded && _.isArray(data.children)) {
+                // already loaded, e.g. through a recursive search
+                self.currentStorage(data.origin);
+                self.currentPath(data.path);
+                self.listHelper.updateItems(data.children);
+                self.highlightCurrentFile();
+                return $.Deferred().resolve().promise();
             }
 
-            self.currentStorage(data.origin);
-            self.currentPath(data.path);
-            self.listHelper.updateItems(data.children);
-            self.highlightCurrentFile();
+            return self.changeFolderByPath(data.path, data.origin);
         };
 
         self.navigateUp = function () {
             var path = self.currentPath().split("/");
             path.pop();
-            self.changeFolderByPath(path.join("/"));
+            return self.changeFolderByPath(path.join("/"));
         };
 
-        self.changeFolderByPath = function (path, storage) {
+        self.changeFolderByPath = function (path, storage, force) {
             storage = storage || self.currentStorage();
-            var element = self.elementByPathAndStorage(path, storage);
-            if (element) {
-                self.currentPath(path);
-                self.listHelper.updateItems(element.children);
-            } else {
-                self.currentPath("");
-                self.listHelper.updateItems(self.itemsForStorage(storage));
-            }
-            self.highlightCurrentFile();
+            path = path || "";
+
+            const activate = (targetPath) => (entries) => {
+                self.currentStorage(storage);
+                self.currentPath(targetPath);
+                self.listHelper.updateItems(entries);
+                self.highlightCurrentFile();
+            };
+
+            return self
+                ._loadFolder(storage, path, force)
+                .then(activate(path), (xhr, status, error) => {
+                    if (path !== "") {
+                        // the folder vanished, fall back to the storage root
+                        return self
+                            ._loadFolder(storage, "", force)
+                            .then(activate(""))
+                            .promise();
+                    }
+                    return $.Deferred().reject(xhr, status, error).promise();
+                });
         };
 
         self.showAddFolderDialog = function () {
@@ -846,8 +958,9 @@ $(function () {
                 return;
             }
 
-            if (folder.weight > 0) {
-                // confirm recursive delete
+            if (folder.weight > 0 || !folder.loaded) {
+                // confirm recursive delete, or any delete of a folder whose
+                // contents we haven't loaded yet (it might not be empty)
                 var options = {
                     message: _.sprintf(
                         gettext(
@@ -952,24 +1065,34 @@ $(function () {
                 return;
             }
 
-            var slashPos = entry.path.lastIndexOf("/");
-            var current;
-            if (slashPos >= 0) {
-                current = "/" + entry.path.substr(0, slashPos) + "/";
-            } else {
-                current = "/";
-            }
+            const show = () => {
+                var slashPos = entry.path.lastIndexOf("/");
+                var current;
+                if (slashPos >= 0) {
+                    current = "/" + entry.path.substr(0, slashPos) + "/";
+                } else {
+                    current = "/";
+                }
 
-            self.moveEntry(entry);
-            self.moveError("");
-            self.moveSource(current);
-            self.moveSourceFilename(entry.display);
-            self.moveSourceFilenameInternal(entry.name);
-            self.moveDestination(current);
-            self.moveDestinationFilename(entry.display);
-            self.moveDestinationFilenameInternal(entry.name);
-            self.moveDestinationExists(true);
-            self.moveDialog.modal("show");
+                self.moveEntry(entry);
+                self.moveError("");
+                self.moveSource(current);
+                self.moveSourceFilename(entry.display);
+                self.moveSourceFilenameInternal(entry.name);
+                self.moveDestination(current);
+                self.moveDestinationFilename(entry.display);
+                self.moveDestinationFilenameInternal(entry.name);
+                self.moveDestinationExists(true);
+                self.moveDialog.modal("show");
+            };
+
+            // the destination dropdown needs the complete folder tree, which
+            // is not loaded when folders are fetched on demand
+            if (!self._fullTreeLoaded[folderKey(entry.origin, "")]) {
+                self._loadFullTree(entry.origin, "").always(show);
+            } else {
+                show();
+            }
         };
 
         self.removeFile = function (file, event) {
@@ -1697,7 +1820,35 @@ $(function () {
                     return success;
                 };
 
-                self.listHelper.changeSearchFunction(recursiveSearch);
+                const applySearch = () => {
+                    self.listHelper.changeSearchFunction(recursiveSearch);
+                };
+
+                // Search recurses into sub folders, so make sure the whole tree
+                // below the current folder has been fetched first.
+                const storage = self.currentStorage();
+                const path = self.currentPath() || "";
+                const key = folderKey(storage, path);
+                if (!self._fullTreeLoaded[key]) {
+                    const queryAtStart = self.searchQuery();
+                    self._loadFullTree(storage, path)
+                        .done(function (entries) {
+                            // ignore the result if the search term or the
+                            // current folder changed meanwhile
+                            if (
+                                self.searchQuery() !== queryAtStart ||
+                                self.currentPath() !== path ||
+                                self.currentStorage() !== storage
+                            ) {
+                                return;
+                            }
+                            self.listHelper.updateItems(entries);
+                            applySearch();
+                        })
+                        .fail(applySearch);
+                } else {
+                    applySearch();
+                }
             } else {
                 self.listHelper.resetSearch();
             }
@@ -1757,8 +1908,16 @@ $(function () {
             self.onUserLoggedOut =
                 function () {
                     self.updateButton();
-                    self.requestData();
                     self._fromLocalStorage();
+
+                    // The initial file list is fetched once the UI has been
+                    // bound (see onStartupComplete) so it doesn't compete with
+                    // the settings request that gates the whole startup.
+                    if (self._startupComplete) {
+                        self.requestData();
+                    } else {
+                        self._initialDataPending = true;
+                    }
                 };
 
         self.onStartup = function () {
@@ -1826,7 +1985,7 @@ $(function () {
                 return;
             }
 
-            self.requestData();
+            self._requestDataDebounced();
         };
 
         self.onEventSlicingStarted = function (payload) {
@@ -1900,11 +2059,11 @@ $(function () {
         };
 
         self.onEventMetadataAnalysisFinished = function (payload) {
-            self.requestData();
+            self._requestDataDebounced();
         };
 
         self.onEventMetadataStatisticsUpdated = function (payload) {
-            self.requestData();
+            self._requestDataDebounced();
         };
 
         self.onEventTransferStarted = function (payload) {
@@ -2320,7 +2479,11 @@ $(function () {
 
         self.onServerConnect = self.onServerReconnect = function (payload) {
             self._enableDragNDrop();
-            self.requestData();
+            if (self._startupComplete) {
+                self.requestData();
+            } else {
+                self._initialDataPending = true;
+            }
         };
 
         self.onServerDisconnect = function (payload) {
@@ -2357,6 +2520,15 @@ $(function () {
                     }
                 }
             );
+
+            // Now that the UI is up, load the file list. Deferring it keeps it
+            // from competing with the settings request that gates startup.
+            self._startupComplete = true;
+            self._fromLocalStorage();
+            if (self._initialDataPending) {
+                self._initialDataPending = false;
+                self.requestData();
+            }
         };
     }
 

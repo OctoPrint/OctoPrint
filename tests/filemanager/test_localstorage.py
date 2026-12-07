@@ -645,6 +645,88 @@ class LocalStorageTest(unittest.TestCase):
         self.assertEqual(0, len(entries["empty"].children))
         self.assertEqual(0, entries["empty"].size)
 
+    def test_get_entries_for_path(self):
+        self._add_and_verify_file("bp_case.stl", "bp_case.stl", FILE_BP_CASE_STL)
+        content = self._add_and_verify_folder("content", "content")
+        self._add_and_verify_file(
+            (content, "crazyradio.stl"),
+            content + "/crazyradio.stl",
+            FILE_CRAZYRADIO_STL,
+        )
+        self._add_and_verify_folder("content/deeper", "content/deeper")
+        self._add_and_verify_file(
+            ("content/deeper", "bp_case.gcode"),
+            "content/deeper/bp_case.gcode",
+            FILE_BP_CASE_GCODE,
+        )
+
+        entries = self.storage.list_storage_entries(path="content", recursive=False)
+
+        self.assertEqual(2, len(entries))
+        self.assertTrue("crazyradio.stl" in entries)
+        self.assertTrue("deeper" in entries)
+        self.assertEqual("folder", entries["deeper"].entry_type)
+        self.assertEqual(0, len(entries["deeper"].children))
+
+    def test_get_entries_with_level(self):
+        content = self._add_and_verify_folder("content", "content")
+        self._add_and_verify_file(
+            (content, "crazyradio.stl"),
+            content + "/crazyradio.stl",
+            FILE_CRAZYRADIO_STL,
+        )
+        self._add_and_verify_folder("content/deeper", "content/deeper")
+        self._add_and_verify_file(
+            ("content/deeper", "bp_case.gcode"),
+            "content/deeper/bp_case.gcode",
+            FILE_BP_CASE_GCODE,
+        )
+
+        entries = self.storage.list_storage_entries(recursive=False, level=1)
+
+        self.assertEqual("folder", entries["content"].entry_type)
+        self.assertEqual(2, len(entries["content"].children))
+        self.assertTrue("crazyradio.stl" in entries["content"].children)
+        self.assertTrue("deeper" in entries["content"].children)
+        self.assertEqual(0, len(entries["content"].children["deeper"].children))
+
+    def test_get_entries_shallow_does_not_poison_recursive_cache(self):
+        content = self._add_and_verify_folder("content", "content")
+        self._add_and_verify_file(
+            (content, "crazyradio.stl"),
+            content + "/crazyradio.stl",
+            FILE_CRAZYRADIO_STL,
+        )
+
+        shallow = self.storage.list_storage_entries(recursive=False)
+        self.assertEqual(0, len(shallow["content"].children))
+
+        full = self.storage.list_storage_entries(recursive=True)
+        self.assertEqual(1, len(full["content"].children))
+        self.assertTrue("crazyradio.stl" in full["content"].children)
+
+    def test_list_entries_does_not_rewrite_metadata_on_repeat(self):
+        import unittest.mock as mock
+
+        self._add_and_verify_file("bp_case.stl", "bp_case.stl", FILE_BP_CASE_STL)
+        content = self._add_and_verify_folder("content", "content")
+        self._add_and_verify_file(
+            (content, "crazyradio.stl"),
+            content + "/crazyradio.stl",
+            FILE_CRAZYRADIO_STL,
+        )
+
+        # the first listing may still need to persist missing metadata entries
+        self.storage.list_storage_entries(recursive=True)
+
+        with mock.patch.object(
+            self.storage, "_save_metadata", wraps=self.storage._save_metadata
+        ) as save_metadata:
+            self.storage.list_storage_entries(recursive=True)
+            self.storage.list_storage_entries(path="content", recursive=False)
+
+        save_metadata.assert_not_called()
+
     @data(
         ("", ("", "")),
         ("/", ("", "")),
