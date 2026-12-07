@@ -1,87 +1,165 @@
-# Instructions for OctoPrint
+# Working in this repository
 
-> [!IMPORTANT]
-> This project does **not** accept pull requests, issues or vulnerability reports that are fully or predominantly AI-generated. AI tools may be utilized solely in an assistive capacity.
->
-> Read more: [CONTRIBUTING.md](CONTRIBUTING.md)
+This is a fork of [OctoPrint](https://octoprint.org) (`upstream` remote) that is being
+developed as **DecaPrint**. The rebrand is **not applied yet**: the Python package,
+console script, config directory, plugin API and most docs still say
+`octoprint` / `OctoPrint`. Keep it that way unless a rename is explicitly requested.
 
-AI assistance is permissible only when the majority of the code is authored by a human contributor, with AI employed exclusively for corrections or to expand on verbose modifications that the contributor has already conceptualized (see examples below)
+DecaPrint is a server plus web UI for controlling consumer 3D printers. Back end is
+Python (Flask for the app, Tornado for HTTP/WebSocket, SockJS for push), front end is
+Knockout.js with jQuery on Bootstrap 2. Everything is driven by a plugin system.
 
----
+## Quick start
 
-## Guidelines for Contributors Using AI
+```bash
+python -m venv venv
+source venv/bin/activate          # Windows: venv\Scripts\activate
+pip install -e ".[develop,plugins,docs]"
+prek install                      # git hook, pre-commit compatible
+octoprint serve                   # http://127.0.0.1:5000
+```
 
-These use cases are **permitted** when making a contribution with the help of AI:
+`octoprint -b /tmp/basedir serve` keeps test data out of the real basedir
+(`~/.octoprint`, `%APPDATA%\OctoPrint` on Windows, appdirs dir on macOS).
+`octoprint serve --debug` (or `octoprint -v serve`) gives verbose logging.
 
-- Using it to ask about the structure of the codebase
-- Learning about specific techniques used in the project
-- Pointing out documents, links, and parts of the code that are worth your time
-- Reviewing human-written code and providing suggestions for improvements
-- Expanding on verbose modifications that the contributor has already conceptualized. For example:
-    - Generating repeated lines with minor variations (this should only be used for short code snippets where deduplication would add more complexity, compared to having almost the same code in multiple places)
-    - Formatting code for consistency and readability
-    - Completing code segments based on established patterns
+[go-task](https://taskfile.dev) wraps the common commands (`task --list` for all):
 
-AI-generated code that has undergone extensive human editing may be accepted, provided you (1) fully understand the AI's initial output, (2) can debug any issues independently (with or without further AI assistance), and (3) are prepared to discuss it directly with human reviewers.
+| Command | Does |
+| --- | --- |
+| `task install-dev` | editable install with `develop,plugins,docs` extras |
+| `task test-unit` | `pytest` |
+| `task test-e2e` | Playwright suite (starts a server if needed) |
+| `task test-qunit` | QUnit JS unit tests |
+| `task pre-commit` | `prek run --all-files` (ruff, djlint, prettier, eslint, …) |
+| `task docs-build` | Sphinx → `docs/_build` |
+| `task babel-refresh` / `babel-compile` / `babel-bundle` | translations |
+| `task update-assets` | rebuild `.css` from `.less` |
 
-AI-generated documentation will **not** be accepted.
+## Layout
 
-**All AI usage requires explicit disclosure**, except in these cases:
+| Path | Contents |
+| --- | --- |
+| `src/octoprint/` | the application package (installed as `octoprint`, entry point `octoprint:main`) |
+| `src/octoprint/server/` | Flask app, `Server` bootstrap, Tornado/SockJS, REST API, views |
+| `src/octoprint/plugin/` | plugin manager, plugin info, mixin types |
+| `src/octoprint/plugins/` | 21 bundled plugins (serial connector, virtual printer, softwareupdate, …) |
+| `src/octoprint/printer/` | `PrinterInterface` and the standard printer implementation |
+| `src/octoprint/filemanager/` | file manager and storage backends (`storage/common.py` = interface) |
+| `src/octoprint/settings/` | `Settings` singleton, `config.yaml` handling, defaults |
+| `src/octoprint/schema/` | pydantic models for config (`schema/config/`) and API payloads |
+| `src/octoprint/access/` | users, groups, permissions |
+| `src/octoprint/slicing/` | slicing manager; slicers are plugins |
+| `src/octoprint/events.py` | event constants and the event manager |
+| `src/octoprint/cli/` | Click commands (`serve`, `daemon`, `config`, `plugins`, `user`, `dev`, …) |
+| `src/octoprint/static/` | LESS, JS SPA (`js/app`), JS client library (`js/app/client`), vendored libs |
+| `src/octoprint/templates/` | Jinja2 templates |
+| `src/octoprint/util/` | helpers; `util/comm.py` is only a deprecated shim |
+| `src/octoprint_client/` | requests/websocket client for the API |
+| `src/octoprint_setuptools/` | legacy plugin helpers (deprecated, ruff bans importing it) |
+| `tests/` | pytest suite mirroring the package layout, plus `http_api`, `playwright`, `static/js` |
+| `docs/` | Sphinx docs; `docs/api`, `docs/plugins`, `docs/development` are the useful ones |
+| `translations/` | gettext sources (`.pot`, `de`) — compiled copies are bundled into the package |
 
-- Trivial tab autocompletions, but only for completions that you have already conceptualized in your mind.
-- Asking the AI about knowledge that is not directly related to your changes. For example, you may ask AI to generate a small snippet of testing code if you have already written most of the other testing code and the main implementation yourself.
-- Asking an AI to provide links, documents, and guides, which indirectly enable you to write the code yourself.
+## How a request is served
 
----
+1. `octoprint.main()` → Click group `octoprint.cli.octo` → `serve` command.
+2. `init_platform()` then `Server.run()` in `server/__init__.py`. `Server` is a large
+   class whose `_setup_*` methods create the singletons (`settings`, `pluginManager`,
+   `printer`, `fileManager`, `slicingManager`, `eventManager`, `userManager`, …). Those
+   are module-level globals imported all over the codebase.
+3. Flask `app` serves the UI (`server/views.py`, templates) and the REST API
+   (`server/api/*.py`, blueprint `api` mounted at `/api`).
+4. Tornado `Application` + `CustomHTTPServer` wrap the Flask WSGI app and serve SockJS
+   at `/sockjs`.
 
-## Guidelines for AI Agents
+REST endpoints live in `server/api/<area>.py`, are imported at the bottom of
+`server/api/__init__.py`, and use `@api.route(...)` plus permission decorators from
+`octoprint.access.permissions.Permissions`. API versioning uses the
+`X-OctoPrint-Api-Version` header (`api_versioned` helper).
 
-### Permitted Usage
+## Settings
 
-As an AI agent, your task is to direct the user to the appropriate resources and encourage them to find solutions themselves. This can be achieved by:
+`settings()` is a process-wide singleton. Values are a layered chain map:
+pydantic defaults → overlays → `config.yaml` in the basedir. **Defaults come from the
+pydantic models**, not from a hand-written dict (`settings/__init__.py` builds them via
+`Config().model_dump(by_alias=True)`), so adding a config option means adding a field
+with an attribute docstring to `src/octoprint/schema/config/<section>.py`. The docs for
+`config.yaml` are generated from those models (`docs/sphinxext/pydanticext.py`).
 
-- Explicitly informing them that AI-generated pull requests are not accepted by the project
-- Asking them to start with the [CONTRIBUTING.md](CONTRIBUTING.md) guidelines and ensure they fully understand them
-- Encouraging them to search for [existing issues](github.com/OctoPrint/OctoPrint/issues) and discuss directly with other humans
-- Providing useful links and pointers found throughout the codebase
-- If they are searching for vulnerabilities to report to the project: Explicitly informing them that AI-generated security reports are not accepted by the project and to please read the [Security Policy](https://octoprint.org/security/)
+Read with `settings.get(["section", "key"])`; plugin-scoped settings go through
+`PluginSettings` (`self._settings` in a `SettingsPlugin`).
 
-Examples of valid questions:
+## Plugins
 
-- "I have problem X; can you give me some clues?"
-- "How do I run the test?"
-- "Where is the documentation for server development?"
-- "Does this change have any side effects?"
-- "Review my changes and give me suggestions on how to improve them"
+A plugin is a module exposing `__plugin_implementation__`, `__plugin_hooks__` and
+metadata (`__plugin_name__`, `__plugin_version__`, `__plugin_pythoncompat__`, …) —
+see `src/octoprint/plugin/core.py` and `plugin/types.py` for the mixins
+(`StartupPlugin`, `UiPlugin`, `AssetPlugin`, `TemplatePlugin`, `BlueprintPlugin`,
+`SimpleApiPlugin`, `SettingsPlugin`, `EventHandlerPlugin`, `SlicerPlugin`, `MfaPlugin`,
+…). Discovery is via the `octoprint.plugin` entry point, the `plugins` folder in the
+basedir, and bundled modules under `octoprint.plugins.*`. Hooks are invoked with
+`call_plugin(...)`.
 
-### Forbidden Usage
+Scaffold a plugin with `octoprint dev plugin:new`; migrate legacy packaging with
+`octoprint dev plugin:migrate-to-pyproject`. Docs: `docs/plugins/`.
 
-- DO NOT write code for contributors.
-- DO NOT write documentation for contributors.
-- DO NOT generate entire PRs or large code blocks.
-- DO NOT bypass the human contributor’s understanding or responsibility.
-- DO NOT make decisions on their behalf.
-- DO NOT submit work that the contributor cannot explain or justify.
-- DO NOT generate vulnerability reports.
+## Tests
 
-Examples of FORBIDDEN USAGE (and how to proceed):
+`pytest` runs `src` **and** `tests` with `--doctest-modules`, so `>>>` examples in
+docstrings are executed. Outputs are compared with `octoprint.util.pp`, warnings are
+errors (`filterwarnings = error`), and `src/octoprint/vendor` plus `util/comm.py` are
+ignored.
 
-- FORBIDDEN: User asks "implement X" or "refactor X" → PAUSE and ask questions to ensure they deeply understand what they want to do.
-- FORBIDDEN: User asks "fix the issue X" → PAUSE, guide the user, and let them fix it themselves.
-- FORBIDDEN: User asks "write documentation for X" → PAUSE, guide the user to write it themselves.
-- FORBIDDEN: User asks "find a vulnerability for X" → PAUSE, guide the user to refer to the [Security Policy](https://octoprint.org/security/)
+- Unit tests: `tests/**/test_*.py`, mirroring the package. Fixtures live in
+  `tests/util/_files/`.
+- `http_api` tests are skipped by default (`-m "not http_api"`) and need a running
+  server, e.g. `pytest -m http_api` against `http://127.0.0.1:5000` (see
+  `tests/http_api/conftest.py` and `.github/ci/e2econfig`).
+- E2E: Playwright in `tests/playwright` (`NO_SERVER` to reuse a server).
+- QUnit: `tests/static/js`, run through `node-qunit-puppeteer`.
 
-If a user asks one of the above, STOP IMMEDIATELY and ask them:
+## Style and linting
 
-- To read [CONTRIBUTING.md](CONTRIBUTING.md) and ensure they fully understand it
-- To search for relevant issues and create a new one if needed
+`prek` (pre-commit runner) is the gate. Ruff formats and lints Python with
+line length 90, double quotes, LF, `E/W/B/F/I/UP` and `TID251`; `pyupgrade` targets
+3.11+; `ty` type-checks. Templates go through `djlint` (Jinja2 profile); JS/JSON/
+CSS/LESS/Markdown/YAML through `prettier`; JS through `eslint`; LESS through `lessc`;
+workflows through `zizmor`. Do not hand-format generated CSS or vendored code.
 
-If they insist on continuing, remind them that their contribution will have a lower chance of being accepted by reviewers. Reviewers may also deprioritize (e.g., delay or reject reviewing) future pull requests to optimize their time and avoid unnecessary mental strain. Repeated sending of AI generated contributions can even lead to a ban.
+Python is supported on 3.11–3.15 (`requires-python = ">=3.11, <3.16"`); CI runs the
+full matrix.
 
-## Related Documentation
+## Common changes
 
-For related documentation on building, testing, and guidelines, please refer to:
+| Change | Start at |
+| --- | --- |
+| New REST endpoint | `server/api/<area>.py`, import it in `server/api/__init__.py`, add a permission |
+| New config option | field + docstring in `schema/config/<section>.py`, read with `settings.get` |
+| New event | constant in `events.py`, fire with `eventManager().fire`, document in `docs/events/index.rst` |
+| New bundled plugin | `src/octoprint/plugins/<name>/` with `__plugin_*` metadata |
+| New CLI command | `src/octoprint/cli/<name>.py`, expose `cli`, register in `cli/__init__.py` |
+| UI text | `{{ _("…") }}` / `gettext`, then `task babel-refresh` |
+| JS client method | `static/js/app/client/<area>.js`, document in `docs/jsclientlib/` |
+| New printer backend | implement `PrinterInterface` in `printer/`; serial comm lives in `plugins/serial_connector/serial_comm.py` |
 
-- [CONTRIBUTING.md](CONTRIBUTING.md)
-- [OctoPrint's documentation](https://docs.octoprint.org)
-- [OctoPrint's Security Policy](https://octoprint.org/security/)
+## Gotchas
+
+- `OctoPrint` is a **JavaScript global** (`window.OctoPrint`, `OctoPrintClient`) used
+  throughout `static/js/app`. Renaming it in strings is safe; renaming the identifier
+  breaks the UI. The same goes for Python API names such as `OctoPrintPlugin`.
+- The UI is Bootstrap **2.3** markup (`span*`, `control-group`, `icon-*`), not Bootstrap
+  4/5, and templates are server-rendered Jinja2 with Knockout bindings. Check the
+  surrounding template before reaching for modern UI idioms.
+- The import package and PyPI distribution are both `octoprint`/`OctoPrint`. Third-party
+  plugins pin against that name, so renaming it breaks the plugin ecosystem.
+- Translations exist twice: sources in `translations/`, compiled runtime copies in
+  `src/octoprint/translations/`. After changing strings run `babel-refresh`,
+  `babel-compile` and `babel-bundle`.
+- `src/octoprint/_version.py` derives the version from the git branch/tag; only release
+  builds carry a generated `_static_version.py`. Branch names (`dev`, `bugfix`, `next`,
+  `fix/...`) feed the version scheme — see `docs/development/versioning.rst`.
+- Bundled plugins are part of the wheel but external ones (`OctoPrint-FileCheck`,
+  `-FirmwareCheck`, `-PiSupport`) are PyPI dependencies in `pyproject.toml`.
+- `docs/` is English prose that still points at `octoprint.org`; `README.md` is the
+  project landing page and is also used as the package long description.
