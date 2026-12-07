@@ -421,6 +421,41 @@ $(function () {
             return deferred.promise();
         };
 
+        // Hovering a folder for a moment prefetches its contents, so opening
+        // it doesn't have to wait for a round trip. A quick pass over the list
+        // cancels the pending prefetches again.
+        self._preloadDelay = 200;
+        self._preloadTimers = {};
+
+        self._schedulePreload = (data) => {
+            if (!data || data.type !== "folder" || data.loaded) return;
+
+            const key = folderKey(data.origin, data.path);
+            if (self._folderContents[key] !== undefined) return;
+            if (self._preloadTimers[key] !== undefined) return;
+
+            self._preloadTimers[key] = window.setTimeout(() => {
+                delete self._preloadTimers[key];
+                // failures are fine, the folder will be fetched on open
+                self._loadFolder(data.origin, data.path, false);
+            }, self._preloadDelay);
+        };
+
+        self._cancelPreload = (data) => {
+            if (!data || data.type !== "folder") return;
+
+            const key = folderKey(data.origin, data.path);
+            if (self._preloadTimers[key] !== undefined) {
+                window.clearTimeout(self._preloadTimers[key]);
+                delete self._preloadTimers[key];
+            }
+        };
+
+        self._cancelAllPreloads = () => {
+            _.each(self._preloadTimers, (timer) => window.clearTimeout(timer));
+            self._preloadTimers = {};
+        };
+
         self.uploadProgressText = ko.observable();
         self.uploadProgressPercentage = ko.observable();
         self.uploadProgressActive = ko.observable();
@@ -796,6 +831,7 @@ $(function () {
 
             // A full refresh invalidates everything we know about sub folders,
             // they will be fetched again on demand.
+            self._cancelAllPreloads();
             self._folderContents = {};
             self._folderLoads = {};
             self._fullTreeLoaded = {};
@@ -1943,6 +1979,12 @@ $(function () {
             });
 
             self.listElement = $("#files").find(".scroll-wrapper");
+            self.listElement.on("mouseenter", ".entry.folder", function () {
+                self._schedulePreload(ko.dataFor(this));
+            });
+            self.listElement.on("mouseleave", ".entry.folder", function () {
+                self._cancelPreload(ko.dataFor(this));
+            });
 
             self.moveDialog = $("#move_file_or_folder_dialog");
             self.addFolderDialog = $("#add_folder_dialog");
