@@ -66,6 +66,28 @@ Get connection settings
                        "baudrate": [
                          115200,
                          250000
+                       ],
+                       "portDescriptors": [
+                         {
+                           "port": "VIRTUAL",
+                           "id": null,
+                           "label": "VIRTUAL",
+                           "vid": null,
+                           "pid": null,
+                           "serial": null,
+                           "manufacturer": null,
+                           "product": null
+                         },
+                         {
+                           "port": "/dev/ttyACM0",
+                           "id": "usb:2341:0043:85432313",
+                           "label": "Arduino Arduino Uno (85432313) [/dev/ttyACM0]",
+                           "vid": "2341",
+                           "pid": "0043",
+                           "serial": "85432313",
+                           "manufacturer": "Arduino",
+                           "product": "Arduino Uno"
+                         }
                        ]
                      }
                    },
@@ -97,6 +119,19 @@ Get connection settings
                }
              }
  
+         In addition to the plain device paths in ``port``, the serial connector
+         reports a ``portDescriptors`` list for the same ports. Each entry contains a
+         human readable ``label``, the USB ``vid``, ``pid`` and ``serial`` if available,
+         and, most importantly, an ``id``. For USB devices this ``id`` is a *stable port
+         identifier* of the form ``usb:VID:PID[:SERIAL]`` that can be used instead of the
+         device path as ``port`` parameter for the ``connect`` command. It will be resolved
+         to whatever device path the device currently has, so it keeps working when the
+         device is plugged into a different port or the system assigns a different name.
+
+         Clients should display ``label`` but store and send ``id`` (or the plain device
+         path for ports without a stable identifier). Passing a plain device path is still
+         fully supported.
+
          **Example without CONNECTION permission**
  
          .. sourcecode:: http
@@ -308,6 +343,11 @@ Issue a connection command
          :json string command:      The command to issue, either ``connect``, ``disconnect`` or ``repair``.
          :json string connector:    ``connect`` command: The connector to use for connecting to the printer.
          :json object parameters:   ``connect`` command: The connection parameters to use for connecting to the printer.
+                                     For the serial connector, ``port`` may be a plain device path or a stable port
+                                     identifier of the form ``usb:VID:PID[:SERIAL]`` as reported in
+                                     ``options.connectors[].parameters.portDescriptors[].id``. Parameters left out
+                                     fall back to the values configured on the selected printer profile and then the
+                                     global connection settings.
          :json string printerProfile: ``connect`` command: The id of the printer profile to use for the connection. If left out the current
                                        default printer profile will be used. Must be part of the available printer profiles.
          :json boolean save:        ``connect`` command: Whether to save the supplied connection settings as the new preference.
@@ -409,7 +449,7 @@ Issue a connection command
          :json string command:      The command to issue, either ``connect``, ``disconnect`` or ``fake_ack``.
          :json string port:         ``connect`` command: The port to connect to. If left out either the existing ``portPreference``
                                      will be used, or if that is not available OctoPrint will attempt auto detection. Must be part
-                                     of the available ports.
+                                     of the available ports, or a stable port identifier (``usb:VID:PID[:SERIAL]``).
          :json number baudrate:     ``connect`` command: The baudrate to connect with. If left out either the existing
                                      ``baudratePreference`` will be used, or if that is not available OctoPrint will attempt
                                      autodetection. Must be part of the available baudrates.

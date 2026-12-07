@@ -169,9 +169,17 @@ def connectionCommand():
 
             connection_options = connector.connection_options()
 
+            valid_ports = set(connection_options.get("port", []))
+            # stable identifiers (e.g. usb:VID:PID) are valid ports too
+            valid_ports.update(
+                descriptor["id"]
+                for descriptor in connection_options.get("portDescriptors", [])
+                if descriptor.get("id")
+            )
+
             if "port" in data:
                 port = data["port"]
-                if port not in connection_options["port"] and port != "AUTO":
+                if port not in valid_ports and port != "AUTO":
                     abort(400, description="port is invalid")
                 parameters["port"] = port
 

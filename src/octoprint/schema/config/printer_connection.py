@@ -9,6 +9,12 @@ from octoprint.schema import BaseModel
 class PreferredConnection(BaseModel):
     connector: str
     parameters: dict[str, Any] = {}
+    """Connector specific parameters, e.g. ``port`` and ``baudrate`` for the serial
+    connector.
+
+    The serial connector accepts either a plain device path (``/dev/ttyUSB0``) or a
+    stable USB identifier of the form ``usb:VID:PID[:SERIAL]`` that is resolved to the
+    currently assigned device path on connect."""
 
 
 class PrinterConnectionConfig(BaseModel):

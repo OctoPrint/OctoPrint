@@ -51,6 +51,13 @@ from octoprint.util import (
 from octoprint.util.files import m20_timestamp_to_unix_timestamp
 from octoprint.util.platform import get_os, set_close_exec
 
+from .ports import (
+    SerialPortInfo,
+    enumerate_port_infos,
+    is_stable_id,
+    resolve_port,
+)
+
 _logger = logging.getLogger(__name__)
 
 # a bunch of regexes we'll need for the communication parsing...
@@ -274,15 +281,40 @@ def serialList():
     # preferred port = first to try, move to start
     preferred_connector = settings().get(["printerConnection", "preferred", "connector"])
     if preferred_connector == "serial":
-        preferred_params = settings().get(
-            ["printerConnection", "preferred", "parameters"]
+        preferred_params = (
+            settings().get(["printerConnection", "preferred", "parameters"]) or {}
         )
         preferred = preferred_params.get("port")
+        if preferred and is_stable_id(preferred):
+            # a stable identifier is resolved to the device path it currently
+            # refers to, if the device is present
+            preferred = resolve_port(preferred, enumerate_port_infos(candidates))
         if preferred in candidates:
             candidates.remove(preferred)
             candidates.insert(0, preferred)
 
     return candidates
+
+
+def serialPortInfos() -> list[SerialPortInfo]:
+    """
+    Returns the currently available serial ports together with their descriptors.
+
+    The order matches :func:`serialList`, so the preferred port still comes
+    first if one is configured.
+    """
+    return enumerate_port_infos(serialList())
+
+
+def serialPortDescriptors() -> list[dict]:
+    """
+    Returns a JSON serializable description of the currently available serial ports.
+
+    Each entry contains the device path as ``port``, a stable USB identifier as
+    ``id`` (``None`` if the port isn't a USB device) and a human readable
+    ``label`` to display instead of the bare device path.
+    """
+    return [info.to_dict() for info in serialPortInfos()]
 
 
 def baudrateList(candidates=None):
@@ -566,6 +598,10 @@ class MachineCom:
 
         if port is None:
             port = preferred_params.get("port", PORT_AUTO)
+            if is_stable_id(port):
+                # the preferred port may be stored as a stable identifier,
+                # resolve it to the device path currently in use
+                port = resolve_port(port, enumerate_port_infos(serialList())) or port
         if baudrate is None:
             baudrate = preferred_params.get("baudrate", BAUDRATE_AUTO)
             if baudrate and not isinstance(baudrate, int):

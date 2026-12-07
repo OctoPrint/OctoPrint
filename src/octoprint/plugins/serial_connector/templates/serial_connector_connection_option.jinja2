@@ -14,7 +14,7 @@
         class="connection_parameter"
         data-test-id="connection-ports"
         data-connection-parameter="port"
-        data-bind="options: portOptions, optionsCaption: portCaption, value: currentPort"></select>
+        data-bind="options: portOptions, optionsText: 'label', optionsValue: 'id', optionsCaption: portCaption, value: currentPort"></select>
 
 <label for="connection_baudrates">{{ _("Baudrate") }}</label>
 <select id="connection_baudrates"

@@ -27,7 +27,15 @@ from octoprint.printer.connection import (
 )
 from octoprint.printer.job import JobProgress, PrintJob, UploadJob
 
-from .serial_comm import MachineCom, baudrateList, serialList
+from .ports import is_stable_id, resolve_port
+from .serial_comm import (
+    PORT_AUTO,
+    MachineCom,
+    baudrateList,
+    serialList,
+    serialPortDescriptors,
+    serialPortInfos,
+)
 
 if TYPE_CHECKING:
     from octoprint.events import EventManager
@@ -57,13 +65,24 @@ class ConnectedSerialPrinter(ConnectedPrinter, PrinterFilesMixin):
 
     @classmethod
     def connection_options(cls) -> dict:
-        return {"port": serialList(), "baudrate": baudrateList()}
+        return {
+            "port": serialList(),
+            "baudrate": baudrateList(),
+            # additive option for clients that want to show a human readable
+            # label while storing a stable USB identifier
+            "portDescriptors": serialPortDescriptors(),
+        }
 
     @classmethod
     def connection_preconditions_met(cls, params: dict[str, Any]) -> bool:
-        serials = serialList()
         port = params.get("port")
-        return len(serials) > 0 and (not port or port == "AUTO" or port in serials)
+        if is_stable_id(port):
+            # a stable identifier can only be connected to if the device it
+            # describes is currently available
+            return resolve_port(port, serialPortInfos()) is not None
+
+        serials = serialList()
+        return len(serials) > 0 and (not port or port == PORT_AUTO or port in serials)
 
     STATE_LOOKUP = {
         MachineCom.STATE_CANCELLING: ConnectedPrinterState.CANCELLING,
@@ -140,9 +159,20 @@ class ConnectedSerialPrinter(ConnectedPrinter, PrinterFilesMixin):
                 "serial.log is currently not enabled, you can enable it via Settings > Serial Connection > Log communication to serial.log"
             )
 
+        port = self._port
+        if is_stable_id(port):
+            resolved = resolve_port(port, serialPortInfos())
+            if resolved is not None:
+                self._logger.info(f"Resolved stable port identifier {port} to {resolved}")
+                port = resolved
+            else:
+                self._logger.warning(
+                    f"Could not resolve stable port identifier {port} to a currently available serial port"
+                )
+
         self._comm = MachineCom(
             self._profile,
-            port=self._port,
+            port=port,
             baudrate=self._baudrate,
             callback=self,
             settings=self._plugin_settings,

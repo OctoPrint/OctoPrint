@@ -54,8 +54,40 @@ $(function () {
             self.validPort() ? "AUTO" : gettext("No serial port found")
         );
 
+        // Port options show a human readable label but store a stable identifier
+        // (usb:VID:PID[:SERIAL]) whenever the port provides one, so connections
+        // survive the device being assigned a different path. Plain device paths
+        // keep working as option ids as well.
+        const portOptionFor = (port, descriptors) => {
+            const descriptor = _.find(descriptors, (item) => item.port === port);
+            if (descriptor && descriptor.id) {
+                return {
+                    id: descriptor.id,
+                    port: port,
+                    label: descriptor.label || descriptor.id
+                };
+            }
+            return {id: port, port: port, label: port};
+        };
+        const resolvePortValue = (port) => {
+            if (port === undefined || port === null) return port;
+            const option = _.find(
+                self.portOptions(),
+                (item) => item.id === port || item.port === port
+            );
+            return option ? option.id : port;
+        };
+        const isKnownPort = (port) =>
+            port !== undefined &&
+            port !== null &&
+            _.some(
+                self.portOptions(),
+                (item) => item.id === resolvePortValue(port)
+            );
+
         self.onConnectionDataReceived = (parameters, current, last, preferred) => {
             const ports = parameters.serial.port;
+            const descriptors = parameters.serial.portDescriptors || [];
             const baudrates = parameters.serial.baudrate;
 
             const currentPort =
@@ -75,19 +107,18 @@ $(function () {
                     ? preferred.parameters.baudrate
                     : undefined;
 
-            self.portOptions(ports);
+            self.portOptions(
+                _.map(ports || [], (port) => portOptionFor(port, descriptors))
+            );
             self.baudrateOptions(baudrates);
 
             if (!self.currentPort() && ports) {
-                if (currentPort !== undefined && ports.indexOf(currentPort) >= 0) {
-                    self.currentPort(currentPort);
-                } else if (lastPort !== undefined && ports.indexOf(lastPort) >= 0) {
-                    self.currentPort(lastPort);
-                } else if (
-                    preferredPort !== undefined &&
-                    ports.indexOf(preferredPort) >= 0
-                ) {
-                    self.currentPort(preferredPort);
+                if (currentPort !== undefined && isKnownPort(currentPort)) {
+                    self.currentPort(resolvePortValue(currentPort));
+                } else if (lastPort !== undefined && isKnownPort(lastPort)) {
+                    self.currentPort(resolvePortValue(lastPort));
+                } else if (preferredPort !== undefined && isKnownPort(preferredPort)) {
+                    self.currentPort(resolvePortValue(preferredPort));
                 }
             }
 
@@ -116,10 +147,19 @@ $(function () {
         self.onRenderParametersForConnector = (connector, parameters) => {
             if (connector !== "serial") return false;
 
+            let port = parameters.port;
+            if (port) {
+                const option = _.find(
+                    self.portOptions(),
+                    (item) => item.id === port || item.port === port
+                );
+                if (option) port = option.label;
+            }
+
             return [
                 {
                     name: gettext("Port"),
-                    value: !parameters.port ? "AUTO" : parameters.port
+                    value: !parameters.port ? "AUTO" : port
                 },
                 {
                     name: gettext("Baudrate"),
