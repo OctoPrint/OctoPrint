@@ -20,6 +20,10 @@
                     <a href="#settings_printerProfiles_editDialog_extruder"
                        data-toggle="tab">{{ _("Hotend & extruder") }}</a>
                 </li>
+                <li>
+                    <a href="#settings_printerProfiles_editDialog_connection"
+                       data-toggle="tab">{{ _("Connection & temperature") }}</a>
+                </li>
             </ul>
 
             <!-- ko with: printerProfiles.editor -->
@@ -39,6 +43,11 @@
 
                 <div id="settings_printerProfiles_editDialog_extruder" class="tab-pane">
                     {% include "snippets/settings/printerprofiles/profileEditorExtruder.jinja2" %}
+                </div>
+
+                <div id="settings_printerProfiles_editDialog_connection"
+                     class="tab-pane">
+                    {% include "snippets/settings/printerprofiles/profileEditorConnection.jinja2" %}
                 </div>
             </div>
             <!-- /ko -->

@@ -5,6 +5,17 @@ $(function () {
             name: "",
             model: "",
             color: "default",
+            connection: {
+                connector: null,
+                parameters: {
+                    port: null,
+                    baudrate: null
+                }
+            },
+            temperature: {
+                profiles: [],
+                offsets: {}
+            },
             volume: {
                 formFactor: "rectangular",
                 width: 200,
@@ -68,6 +79,28 @@ $(function () {
 
         self.heatedBed = ko.observable();
         self.heatedChamber = ko.observable();
+
+        self.connectionConnector = ko.observable();
+        self.connectionPort = ko.observable();
+        self.connectionBaudrate = ko.observable();
+
+        self.temperatureProfiles = ko.observableArray([]);
+        self.temperatureOffsetTool0 = ko.observable();
+        self.temperatureOffsetBed = ko.observable();
+        self.temperatureOffsetChamber = ko.observable();
+
+        self.addTemperatureProfile = function () {
+            self.temperatureProfiles.push({
+                name: ko.observable("New"),
+                extruder: ko.observable(0),
+                bed: ko.observable(0),
+                chamber: ko.observable(0)
+            });
+        };
+
+        self.removeTemperatureProfile = function (profile) {
+            self.temperatureProfiles.remove(profile);
+        };
 
         self.nozzleDiameter = ko.observable();
         self.extruders = ko.observable();
@@ -210,6 +243,49 @@ $(function () {
             return result;
         });
 
+        self._fromConnectionData = function (connection) {
+            connection = connection || {};
+            var parameters = connection.parameters || {};
+
+            self.connectionConnector(connection.connector || "");
+            self.connectionPort(parameters.port || "");
+            self.connectionBaudrate(
+                parameters.baudrate !== undefined && parameters.baudrate !== null
+                    ? parameters.baudrate
+                    : ""
+            );
+        };
+
+        self._fromTemperatureData = function (temperature) {
+            temperature = temperature || {};
+            var offsets = temperature.offsets || {};
+
+            var offsetValue = function (key) {
+                var value = offsets[key];
+                return value !== undefined && value !== null ? value : "";
+            };
+            self.temperatureOffsetTool0(offsetValue("tool0"));
+            self.temperatureOffsetBed(offsetValue("bed"));
+            self.temperatureOffsetChamber(offsetValue("chamber"));
+
+            self.temperatureProfiles(
+                _.map(temperature.profiles || [], function (profile) {
+                    return {
+                        name: ko.observable(profile.name || ""),
+                        extruder: ko.observable(
+                            profile.extruder !== undefined ? profile.extruder : 0
+                        ),
+                        bed: ko.observable(
+                            profile.bed !== undefined ? profile.bed : 0
+                        ),
+                        chamber: ko.observable(
+                            profile.chamber !== undefined ? profile.chamber : 0
+                        )
+                    };
+                })
+            );
+        };
+
         self.fromProfileData = function (data) {
             self.isNew(data === undefined);
 
@@ -242,6 +318,9 @@ $(function () {
 
             self.heatedBed(data.heatedBed);
             self.heatedChamber(data.heatedChamber);
+
+            self._fromConnectionData(data.connection);
+            self._fromTemperatureData(data.temperature);
 
             self.nozzleDiameter(data.extruder.nozzleDiameter);
             self.sharedNozzle(data.extruder.sharedNozzle);
@@ -310,12 +389,46 @@ $(function () {
                 }
                 return v;
             };
+            var validOptionalFloat = function (value) {
+                if (value === "" || value === undefined || value === null) {
+                    return null;
+                }
+                var v = parseFloat(value);
+                return isNaN(v) ? null : v;
+            };
+            var validOptionalInt = function (value) {
+                var v = validOptionalFloat(value);
+                return v === null ? null : parseInt(v);
+            };
 
             var profile = {
                 id: identifier,
                 name: self.name(),
                 color: self.color(),
                 model: self.model(),
+                connection: {
+                    connector: self.connectionConnector() || null,
+                    parameters: {
+                        port: self.connectionPort() || null,
+                        baudrate: validOptionalInt(self.connectionBaudrate())
+                    }
+                },
+                temperature: {
+                    profiles: _.compact(
+                        _.map(self.temperatureProfiles(), function (entry) {
+                            if (!entry.name()) {
+                                return undefined;
+                            }
+                            return {
+                                name: entry.name(),
+                                extruder: validInt(entry.extruder(), 0),
+                                bed: validInt(entry.bed(), 0),
+                                chamber: validInt(entry.chamber(), 0)
+                            };
+                        })
+                    ),
+                    offsets: {}
+                },
                 volume: {
                     width: validFloat(self.volumeWidth(), defaultProfile.volume.width, {
                         gt: 0,
@@ -377,6 +490,18 @@ $(function () {
             };
 
             self.fillBoundingBoxData(profile);
+
+            var offsets = {
+                tool0: self.temperatureOffsetTool0,
+                bed: self.temperatureOffsetBed,
+                chamber: self.temperatureOffsetChamber
+            };
+            _.each(offsets, function (observable, key) {
+                var value = validOptionalFloat(observable());
+                if (value !== null) {
+                    profile.temperature.offsets[key] = value;
+                }
+            });
 
             var offsetX, offsetY;
             if (self.extruders() > 1) {

@@ -22,6 +22,30 @@ A printer profile is a ``dict`` of the following structure:
    * - ``color``
      - ``string``
      - Color to associate with the printer profile
+   * - ``connection``
+     - ``dict``
+     - Optional connection settings to use this profile with. Unset values fall back to the
+       global connection settings. Contains a ``connector`` and its ``parameters``.
+   * - ``connection.connector``
+     - ``string``
+     - Id of the connector to use, e.g. ``serial``
+   * - ``connection.parameters``
+     - ``dict``
+     - Connector specific parameters, e.g. ``port`` and ``baudrate`` for the serial
+       connector. ``port`` may be a stable USB identifier of the form
+       ``usb:VID:PID[:SERIAL]``.
+   * - ``temperature``
+     - ``dict``
+     - Optional temperature settings specific to this printer.
+   * - ``temperature.profiles``
+     - ``list`` of ``dict``
+     - Temperature presets to offer for this printer, each with a ``name`` and
+       ``extruder``, ``bed`` and ``chamber`` temperatures. An empty list means the global
+       presets are used.
+   * - ``temperature.offsets``
+     - ``dict``
+     - Temperature offsets per heater (``tool0``, ``bed``, ``chamber``) applied on
+       connection. Unset heaters (``None``) have no offset.
    * - ``volume``
      - ``dict``
      - Information about the print volume
@@ -150,6 +174,7 @@ __copyright__ = "Copyright (C) 2014 The OctoPrint Project - Released under terms
 import copy
 import logging
 import os
+import re
 
 from octoprint.settings import settings, valid_boolean_trues
 from octoprint.util import (
@@ -159,6 +184,15 @@ from octoprint.util import (
     is_hidden_path,
     yaml,
 )
+
+_TEMPERATURE_OFFSET_KEYS = ("tool0", "bed", "chamber")
+"""Heaters that can have a per profile temperature offset."""
+
+_TEMPERATURE_OFFSET_KEY_RE = re.compile(r"^(tool0|bed|chamber)$")
+"""Regex matching the supported per profile temperature offset keys."""
+
+_TEMPERATURE_PRESET_KEYS = ("extruder", "bed", "chamber")
+"""Numeric fields of a per profile temperature preset."""
 
 
 class SaveError(Exception):
@@ -177,6 +211,94 @@ class InvalidProfileError(Exception):
     """Profile invalid"""
 
     pass
+
+
+def profile_connection_settings(profile) -> tuple[str | None, dict]:
+    """
+    Returns the connection settings stored on a printer profile.
+
+    The result is a ``(connector, parameters)`` tuple. Values that are unset on
+    the profile (``None`` or an empty string) are omitted, so callers can fall
+    back to the global connection settings for them.
+
+    Profiles without connection settings, e.g. profiles written by older
+    versions of OctoPrint, yield ``(None, {})``.
+    """
+    if not isinstance(profile, dict):
+        return None, {}
+
+    connection = profile.get("connection")
+    if not isinstance(connection, dict):
+        return None, {}
+
+    connector = connection.get("connector")
+    if isinstance(connector, str):
+        connector = connector.strip() or None
+    else:
+        connector = None
+
+    parameters = {}
+    raw_parameters = connection.get("parameters")
+    if isinstance(raw_parameters, dict):
+        for key, value in raw_parameters.items():
+            if value is None:
+                continue
+            if isinstance(value, str) and not value.strip():
+                continue
+            parameters[key] = value.strip() if isinstance(value, str) else value
+
+    return connector, parameters
+
+
+def merge_connection_settings(
+    profile, connector: str | None = None, parameters: dict | None = None
+) -> tuple[str | None, dict]:
+    """
+    Merges explicitly requested connection settings with those stored on a profile.
+
+    Explicit values always win over values from the profile, including an
+    explicit ``"AUTO"``. Parameters that were not provided at all or were set
+    to ``None`` are taken from the profile. This keeps the previous behaviour
+    for clients and plugins that only pass the parameters they know about, while
+    allowing a printer profile to carry connection defaults.
+
+    Returns the merged ``(connector, parameters)`` tuple.
+    """
+    parameters = dict(parameters or {})
+    profile_connector, profile_parameters = profile_connection_settings(profile)
+
+    if connector is None:
+        connector = profile_connector
+
+    for key, value in profile_parameters.items():
+        if parameters.get(key) is None:
+            parameters[key] = value
+
+    return connector, parameters
+
+
+def profile_temperature_settings(profile) -> dict:
+    """
+    Returns the temperature settings stored on a printer profile.
+
+    The result is a dict with a ``profiles`` list of presets (``name``,
+    ``extruder``, ``bed`` and ``chamber``) and an ``offsets`` dict mapping
+    heater identifiers to offsets. Heaters without a configured offset map to
+    ``None``. Unset values yield empty containers.
+    """
+    if not isinstance(profile, dict):
+        return {"profiles": [], "offsets": {}}
+
+    temperature = profile.get("temperature")
+    if not isinstance(temperature, dict):
+        return {"profiles": [], "offsets": {}}
+
+    profiles = temperature.get("profiles")
+    offsets = temperature.get("offsets")
+    return {
+        "profiles": profiles if isinstance(profiles, list) else [],
+        "offsets": offsets if isinstance(offsets, dict) else {},
+    }
 
 
 class BedFormFactor:
@@ -226,6 +348,21 @@ class PrinterProfileManager:
         "name": "Default",
         "model": "Generic RepRap Printer",
         "color": "default",
+        "connection": {
+            "connector": None,
+            "parameters": {
+                "port": None,
+                "baudrate": None,
+            },
+        },
+        "temperature": {
+            "profiles": [],
+            "offsets": {
+                "tool0": None,
+                "bed": None,
+                "chamber": None,
+            },
+        },
         "volume": {
             "width": 200,
             "depth": 200,
@@ -621,6 +758,60 @@ class PrinterProfileManager:
             profile["heatedChamber"] = False
             modified = True
 
+        if self._migrate_connection_and_temperature(profile):
+            modified = True
+
+        return modified
+
+    def _migrate_connection_and_temperature(self, profile):
+        # make sure the optional connection and temperature blocks exist with
+        # all their keys, so profiles written by older versions stay valid
+        modified = False
+        default = self.__class__.default
+
+        connection = profile.get("connection")
+        if not isinstance(connection, dict):
+            connection = {}
+            profile["connection"] = connection
+            modified = True
+
+        if "connector" not in connection:
+            connection["connector"] = default["connection"]["connector"]
+            modified = True
+
+        parameters = connection.get("parameters")
+        if not isinstance(parameters, dict):
+            parameters = {}
+            connection["parameters"] = parameters
+            modified = True
+
+        for key, value in default["connection"]["parameters"].items():
+            if key not in parameters:
+                parameters[key] = value
+                modified = True
+
+        temperature = profile.get("temperature")
+        if not isinstance(temperature, dict):
+            temperature = {}
+            profile["temperature"] = temperature
+            modified = True
+
+        for key, value in default["temperature"].items():
+            if key not in temperature:
+                temperature[key] = copy.deepcopy(value)
+                modified = True
+
+        offsets = temperature.get("offsets")
+        if not isinstance(offsets, dict):
+            offsets = {}
+            temperature["offsets"] = offsets
+            modified = True
+
+        for key in _TEMPERATURE_OFFSET_KEYS:
+            if key not in offsets:
+                offsets[key] = None
+                modified = True
+
         return modified
 
     def _ensure_valid_profile(self, profile):
@@ -823,7 +1014,130 @@ class PrinterProfileManager:
                 return False
         profile["extruder"]["offsets"] = offsets
 
+        # normalize the optional connection and temperature settings, dropping
+        # invalid values instead of rejecting the whole profile
+        profile["connection"] = self._normalize_connection_settings(
+            profile.get("connection")
+        )
+        profile["temperature"] = self._normalize_temperature_settings(
+            profile.get("temperature")
+        )
+
         return profile
+
+    def _normalize_connection_settings(self, settings):
+        if not isinstance(settings, dict):
+            settings = {}
+
+        connector = settings.get("connector")
+        if isinstance(connector, str):
+            connector = connector.strip() or None
+        else:
+            connector = None
+
+        parameters = settings.get("parameters")
+        if not isinstance(parameters, dict):
+            parameters = {}
+
+        port = parameters.get("port")
+        if isinstance(port, str):
+            port = port.strip() or None
+        elif port is not None:
+            self._logger.warning(
+                "Profile has invalid value connection.parameters.port: {!r}".format(port)
+            )
+            port = None
+
+        baudrate = parameters.get("baudrate")
+        if baudrate is None or baudrate == "":
+            baudrate = None
+        else:
+            try:
+                baudrate = int(baudrate)
+            except (TypeError, ValueError):
+                self._logger.warning(
+                    "Profile has invalid value connection.parameters.baudrate: {!r}".format(
+                        baudrate
+                    )
+                )
+                baudrate = None
+            else:
+                if baudrate <= 0:
+                    self._logger.warning(
+                        "Profile has invalid value connection.parameters.baudrate: {!r}".format(
+                            baudrate
+                        )
+                    )
+                    baudrate = None
+
+        return {
+            "connector": connector,
+            "parameters": {"port": port, "baudrate": baudrate},
+        }
+
+    def _normalize_temperature_settings(self, settings):
+        if not isinstance(settings, dict):
+            settings = {}
+
+        profiles = []
+        raw_profiles = settings.get("profiles")
+        if isinstance(raw_profiles, list):
+            for entry in raw_profiles:
+                if not isinstance(entry, dict):
+                    continue
+
+                name = entry.get("name")
+                if not isinstance(name, str) or not name.strip():
+                    self._logger.warning(
+                        "Profile has a temperature preset without a name, ignoring it"
+                    )
+                    continue
+
+                preset = {"name": name.strip()}
+                for key in _TEMPERATURE_PRESET_KEYS:
+                    value = entry.get(key, 0)
+                    if value is None or value == "":
+                        preset[key] = 0
+                        continue
+                    try:
+                        preset[key] = int(value)
+                    except (TypeError, ValueError):
+                        self._logger.warning(
+                            "Profile has invalid value temperature.profiles.{}.{}: {!r}".format(
+                                name, key, value
+                            )
+                        )
+                        preset[key] = 0
+                profiles.append(preset)
+
+        offsets = dict.fromkeys(_TEMPERATURE_OFFSET_KEYS)
+        raw_offsets = settings.get("offsets")
+        if isinstance(raw_offsets, dict):
+            for key, value in raw_offsets.items():
+                if not isinstance(key, str) or not _TEMPERATURE_OFFSET_KEY_RE.match(key):
+                    self._logger.warning(
+                        "Profile has invalid temperature offset key {!r}, ignoring it".format(
+                            key
+                        )
+                    )
+                    continue
+
+                if value is None or value == "":
+                    continue
+
+                try:
+                    value = float(value)
+                except (TypeError, ValueError):
+                    self._logger.warning(
+                        "Profile has invalid value temperature.offsets.{}: {!r}".format(
+                            key, value
+                        )
+                    )
+                    continue
+
+                offsets[key] = int(value) if value.is_integer() else value
+
+        return {"profiles": profiles, "offsets": offsets}
 
     @staticmethod
     def _default_box_for_volume(volume):

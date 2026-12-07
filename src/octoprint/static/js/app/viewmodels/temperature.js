@@ -114,7 +114,36 @@ $(function () {
         self.isReady = ko.observable(undefined);
         self.isLoading = ko.observable(undefined);
 
-        self.temperature_profiles = self.settingsViewModel.temperature_profiles;
+        // per profile presets take precedence over the global presets, but only
+        // if the current profile actually defines some
+        self._profileTemperatureProfiles = ko.pureComputed(function () {
+            var data = self.settingsViewModel.printerProfiles.currentProfileData();
+            if (!data || !data.temperature) return [];
+
+            var temperature = ko.unwrap(data.temperature);
+            var profiles = temperature ? ko.unwrap(temperature.profiles) : undefined;
+            if (!profiles) return [];
+
+            return _.compact(
+                _.map(profiles, function (profile) {
+                    var name = ko.unwrap(profile.name);
+                    if (!name) return undefined;
+                    return {
+                        name: name,
+                        extruder: ko.unwrap(profile.extruder),
+                        bed: ko.unwrap(profile.bed),
+                        chamber: ko.unwrap(profile.chamber)
+                    };
+                })
+            );
+        });
+
+        self.temperature_profiles = ko.pureComputed(function () {
+            var profileProfiles = self._profileTemperatureProfiles();
+            return profileProfiles.length
+                ? profileProfiles
+                : self.settingsViewModel.temperature_profiles();
+        });
         self.temperature_cutoff = self.settingsViewModel.temperature_cutoff;
 
         self.heaterOptions = ko.observable({});

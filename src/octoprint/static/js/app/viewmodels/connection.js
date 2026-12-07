@@ -144,6 +144,51 @@ $(function () {
             });
         };
 
+        self._setConnectionInputValue = function (jqueryElement, value) {
+            if (jqueryElement.is("select")) {
+                const stringValue = String(value);
+                const hasOption =
+                    jqueryElement.find("option").filter(function () {
+                        return $(this).val() === stringValue;
+                    }).length > 0;
+                if (!hasOption) return false;
+            }
+            jqueryElement.val(value);
+            return true;
+        };
+
+        self.applyProfileConnectionDefaults = function (profileId) {
+            if (!profileId || !self.isErrorOrClosed()) return;
+
+            const profile = _.find(
+                self.printerProfiles.profiles.items(),
+                (item) => item.id === profileId
+            );
+            if (!profile || !profile.connection) return;
+
+            const connector = profile.connection.connector;
+            if (connector && connector !== self.selectedConnector()) return;
+
+            const parameters = profile.connection.parameters || {};
+            let changed = false;
+            self.doOnAllInputsForConnector(self.selectedConnector(), (element) => {
+                const jqueryElement = $(element);
+                const parameter = jqueryElement.data("connection-parameter");
+                const value = parameters[parameter];
+                if (value === undefined || value === null || value === "") return;
+                if (self._setConnectionInputValue(jqueryElement, value)) {
+                    jqueryElement.trigger("change");
+                    changed = true;
+                }
+            });
+
+            if (changed) self.reevaluateConnectionParameters(self.selectedConnector());
+        };
+
+        self.currentProfile.subscribe(function (profile) {
+            self.applyProfileConnectionDefaults(profile);
+        });
+
         self.requestData = function () {
             if (!self.loginState.hasPermission(self.access.permissions.CONNECTION)) {
                 return;
@@ -251,7 +296,7 @@ $(function () {
                     const parameter = jqueryElement.data("connection-parameter");
                     const value = activeParameters[parameter];
                     if (value !== undefined) {
-                        jqueryElement.val(value);
+                        self._setConnectionInputValue(jqueryElement, value);
                     }
                 });
             }

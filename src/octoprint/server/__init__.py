@@ -2346,9 +2346,15 @@ class Server:
             return
 
         from octoprint.printer.connection import ConnectedPrinter
+        from octoprint.printer.profile import profile_connection_settings
 
         try:
-            connector_name = self._settings.get(
+            printer_profile = printerProfileManager.get_default()
+            profile_connector, profile_params = profile_connection_settings(
+                printer_profile
+            )
+
+            connector_name = profile_connector or self._settings.get(
                 ["printerConnection", "preferred", "connector"]
             )
             connector = ConnectedPrinter.find(connector_name)
@@ -2359,15 +2365,19 @@ class Server:
                 f"Auto-connect on startup is configured, trying to connect to the printer via connector {connector_name}..."
             )
 
-            params = self._settings.get(["printerConnection", "preferred", "parameters"])
+            # connection settings from the printer profile take precedence over
+            # the global preference, which acts as fallback for unset values
+            params = dict(
+                self._settings.get(["printerConnection", "preferred", "parameters"]) or {}
+            )
+            params.update(profile_params)
 
             if not connector.connection_preconditions_met(params):
                 self._logger.warning(
-                    f"Preconditions for auto-connecting to {connector_name} not met by the default parameters"
+                    f"Preconditions for auto-connecting to {connector_name} not met by the configured parameters"
                 )
                 return
 
-            printer_profile = printerProfileManager.get_default()
             printer.connect(connector_name, parameters=params, profile=printer_profile)
         except Exception:
             self._logger.exception(

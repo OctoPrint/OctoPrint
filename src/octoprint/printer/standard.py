@@ -39,6 +39,10 @@ from octoprint.printer.connection import (
 )
 from octoprint.printer.estimation import PrintTimeEstimator
 from octoprint.printer.job import PrintJob, UploadJob
+from octoprint.printer.profile import (
+    merge_connection_settings,
+    profile_temperature_settings,
+)
 from octoprint.schema.config.controls import CustomControl, CustomControlContainer
 from octoprint.settings import settings
 from octoprint.util import InvariantContainer
@@ -449,12 +453,13 @@ class Printer(PrinterMixin, ConnectedPrinterListenerMixin):
         """
         Connects to the printer. If port and/or baudrate is provided, uses these settings, otherwise autodetection
         will be attempted.
+
+        Connection settings stored on the selected printer profile are used for
+        parameters that are not explicitly provided, falling back to the global
+        connection settings for everything else.
         """
         if self._connection is not None:
             return
-
-        if connector is None:
-            connector = "serial"
 
         if parameters is None:
             parameters = {}
@@ -462,6 +467,21 @@ class Printer(PrinterMixin, ConnectedPrinterListenerMixin):
                 parameters["port"] = kwargs["port"]
             if "baudrate" in kwargs:
                 parameters["baudrate"] = kwargs["baudrate"]
+
+        # profile defaults for anything not explicitly requested, explicit
+        # values always take precedence
+        profile_data = None
+        if profile is not None:
+            profile_data = self._printer_profile_manager.get(profile)
+        if profile_data is None:
+            profile_data = self._printer_profile_manager.get_default()
+
+        connector, parameters = merge_connection_settings(
+            profile_data, connector=connector, parameters=parameters
+        )
+
+        if connector is None:
+            connector = "serial"
 
         for name, hook in self._handle_connect_hooks.items():
             try:
@@ -1328,6 +1348,38 @@ class Printer(PrinterMixin, ConnectedPrinterListenerMixin):
             eventManager().fire(Events.DISCONNECTED, payload=payload)
 
         self._set_state(state, state_string=state_str, error_string=error_str)
+
+        if state == ConnectedPrinterState.OPERATIONAL and state != old_state:
+            self._apply_profile_temperature_offsets()
+
+    def _apply_profile_temperature_offsets(self):
+        """
+        Applies temperature offsets configured on the current printer profile.
+
+        Only called when a connection becomes operational, and only if the
+        connected printer supports temperature offsets. Profiles without
+        offsets are left untouched.
+        """
+        if self._connection is None:
+            return
+        if not self._connection.current_printer_capabilities.temperature_offsets:
+            return
+
+        profile = self._printer_profile_manager.get_current_or_default()
+        offsets = {
+            key: value
+            for key, value in profile_temperature_settings(profile)["offsets"].items()
+            if value is not None
+        }
+        if not offsets:
+            return
+
+        try:
+            self.set_temperature_offset(offsets)
+        except Exception:
+            self._logger.exception(
+                "Error while applying the temperature offsets from the current printer profile"
+            )
 
     def on_printer_job_changed(self, job, user=None, data=None):
         if job is not None:

@@ -649,3 +649,58 @@ Profile
      - Tuple of (x, y) values describing the offsets of the other extruders relative to the first extruder. E.g. for a
        printer with two extruders, if the second extruder is offset by 20mm in the X and 25mm in the Y direction, this
        array will read ``[ [0.0, 0.0], [20.0, 25.0] ]``
+   * - ``connection``
+     - 0..1
+     - Object
+     - Optional connection settings to use this printer profile with. Values not set
+       here (``null``) fall back to the global connection settings and the client's
+       explicit connection parameters.
+   * - ``connection.connector``
+     - 0..1
+     - ``string`` or ``null``
+     - Id of the connector to use, e.g. ``serial``. ``null`` means the global selection
+       is used.
+   * - ``connection.parameters``
+     - 0..1
+     - Object
+     - Connector specific parameters. For the serial connector these are ``port`` and
+       ``baudrate``.
+   * - ``connection.parameters.port``
+     - 0..1
+     - ``string`` or ``null``
+     - Device path (``/dev/ttyUSB0``, ``COM3``) or stable port identifier
+       (``usb:VID:PID[:SERIAL]``) to connect to.
+   * - ``connection.parameters.baudrate``
+     - 0..1
+     - ``int`` or ``null``
+     - Baudrate to connect with.
+   * - ``temperature``
+     - 0..1
+     - Object
+     - Optional temperature settings specific to this printer.
+   * - ``temperature.profiles``
+     - 0..1
+     - Array of Object
+     - Temperature presets to offer for this printer instead of the global presets. An
+       empty array means the global presets are used.
+   * - ``temperature.profiles.name``
+     - 0..1
+     - ``string``
+     - Name of the preset, e.g. ``PLA``.
+   * - ``temperature.profiles.extruder``
+     - 0..1
+     - ``int``
+     - Hotend temperature of the preset.
+   * - ``temperature.profiles.bed``
+     - 0..1
+     - ``int``
+     - Bed temperature of the preset.
+   * - ``temperature.profiles.chamber``
+     - 0..1
+     - ``int``
+     - Chamber temperature of the preset, defaults to ``0``.
+   * - ``temperature.offsets``
+     - 0..1
+     - Object
+     - Temperature offsets to apply on connection, one entry per heater (``tool0``,
+       ``bed``, ``chamber``). A value of ``null`` means no offset.
