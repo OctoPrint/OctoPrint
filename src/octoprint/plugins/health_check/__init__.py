@@ -38,7 +38,7 @@ class HealthCheckPlugin(
             self._background_check_timer.start()
 
     def _initialize_checks(self):
-        from .checks.event_handlers_shell import EventHandlersShell
+        from .checks.event_handlers_shell import EventHandlersShellCheck
         from .checks.filesystem_storage import FilesystemStorageCheck
         from .checks.global_api_key import GlobalApiKeyCheck
         from .checks.gtt_unusable import GttUnusableCheck
@@ -53,7 +53,7 @@ class HealthCheckPlugin(
             GlobalApiKeyCheck,
             OnlyAdminsCheck,
             GttUnusableCheck,
-            EventHandlersShell,
+            EventHandlersShellCheck,
         ):
             if clz.key in self.disabled_checks:
                 continue
