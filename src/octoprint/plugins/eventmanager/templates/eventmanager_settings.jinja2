@@ -14,12 +14,15 @@
 <div data-bind="foreach: settingsViewModel.settings.plugins.eventmanager.subscriptions"
      class="row-fluid">
     <div class="row-fluid">
-        <div class="span4" data-bind="attr: {title: command}">
+        <div class="span4">
             <span style="display: inline-block; width: 20px; text-align: center">
                 <i class="fa-solid"
                    data-bind="css: {'fa-print': type() == 'gcode', 'fa-terminal': type() == 'system'}"></i>
             </span>
-            <span data-bind="text: name() ? name() : command()"></span>
+            <span data-bind="text: name() ? name() : command(), attr: {title: command}"></span>
+            <span data-bind="visible: type() === 'system' && ($data.shell === undefined || shell())"
+                  class="label label-important"
+                  title="{{ _('Shell mode enabled, this is dangerous!') |edq }}"><i class="fa fa-bomb"></i> {{ _("Shell") }}</span>
         </div>
         <div class="span6" data-bind="text: event"></div>
         <div class="span2 btn-group">
