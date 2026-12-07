@@ -1565,11 +1565,63 @@ class StorageFileDownloadHandler(
             )  # shouldn't happen, but better safe than sorry
 
         filename = storage_entry.name
-
         size = storage_entry.size
-        if size is not None:
-            self.set_header("Content-Length", size)
-            self.set_header("X-Original-Content-Length", str(size))
+
+        ### Range handling adapted from tornado.web.StaticFileHandler
+        request_range = None
+        range_header = self.request.headers.get("Range")
+        if range_header:
+            # As per RFC 2616 14.16, if an invalid Range header is specified,
+            # the request will be treated as if the header didn't exist.
+            request_range = tornado.httputil._parse_request_range(range_header)
+
+        start = end = None
+        if size is not None and request_range:
+            start, end = request_range
+            if start is not None and start < 0:
+                start += size
+                if start < 0:
+                    start = 0
+            if (
+                start is not None
+                and (start >= size or (end is not None and start >= end))
+            ) or end == 0:
+                # As per RFC 2616 14.35.1, a range is not satisfiable only: if
+                # the first requested byte is equal to or greater than the
+                # content, or when a suffix with length 0 is specified.
+                # https://tools.ietf.org/html/rfc7233#section-2.1
+                # A byte-range-spec is invalid if the last-byte-pos value is present
+                # and less than the first-byte-pos.
+                self.set_status(416)  # Range Not Satisfiable
+                self.set_header("Content-Type", "text/plain")
+                self.set_header("Content-Range", f"bytes */{size}")
+                return
+            if end is not None and end > size:
+                # Clients sometimes blindly use a large range to limit their
+                # download size; cap the endpoint at the actual file size.
+                end = size
+            # Note: only return HTTP 206 if less than the entire range has been
+            # requested. Not only is this semantically correct, but Chrome
+            # refuses to play audio if it gets an HTTP 206 in response to
+            # ``Range: bytes=0-``.
+            if size != (end or size) - (start or 0):
+                self.set_status(206)  # Partial Content
+                self.set_header(
+                    "Content-Range",
+                    tornado.httputil._get_content_range(start, end, size),
+                )
+
+        if start is not None and end is not None:
+            content_length = end - start
+        elif end is not None:
+            content_length = end
+        elif start is not None:
+            content_length = size - start
+        else:
+            content_length = size
+        self.set_header("Content-Length", content_length)
+        self.set_header("X-Original-Content-Length", str(content_length))
+        ### /Range handling
 
         content_type = get_mime_type(filename)
         if content_type:
@@ -1589,12 +1641,28 @@ class StorageFileDownloadHandler(
             handle = None
             try:
                 handle = self._file_manager.read_file(storage, path)
+
+                if start is not None:
+                    handle.seek(start)
+                if end is not None:
+                    remaining = end - (start or 0)
+                else:
+                    remaining = None
+
                 while True:
-                    chunk = handle.read()
+                    chunk_size = 64 * 1024
+                    if remaining is not None and remaining < chunk_size:
+                        chunk_size = remaining
+                    chunk = handle.read(chunk_size)
+
                     if len(chunk) == 0:
+                        if remaining is not None:
+                            assert remaining == 0
                         break  # EOF
 
                     try:
+                        if remaining is not None:
+                            remaining -= len(chunk)
                         self.write(chunk)
                         yield self.flush()
                     except tornado.iostream.StreamClosedError:
