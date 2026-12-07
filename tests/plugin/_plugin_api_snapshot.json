@@ -1,0 +1,2495 @@
+{
+  "classes": {
+    "octoprint.plugin.PluginFlags": {
+      "bases": "",
+      "members": {
+        "AUTOESCAPE_OFF": {
+          "kind": "attribute"
+        },
+        "AUTOESCAPE_ON": {
+          "kind": "attribute"
+        }
+      }
+    },
+    "octoprint.plugin.PluginSettings": {
+      "bases": "",
+      "members": {
+        "__init__": {
+          "kind": "method",
+          "parameters": [
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "settings"
+            },
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "plugin_key"
+            },
+            {
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "defaults"
+            },
+            {
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "get_preprocessors"
+            },
+            {
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "set_preprocessors"
+            }
+          ]
+        },
+        "clean_all_data": {
+          "kind": "method",
+          "parameters": []
+        },
+        "get_all_data": {
+          "kind": "method",
+          "parameters": [
+            {
+              "has_default": false,
+              "kind": "var_keyword",
+              "name": "kwargs"
+            }
+          ]
+        },
+        "get_plugin_logfile_path": {
+          "kind": "method",
+          "parameters": [
+            {
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "postfix"
+            }
+          ]
+        },
+        "global_get": {
+          "kind": "method",
+          "parameters": [
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "path"
+            },
+            {
+              "has_default": false,
+              "kind": "var_keyword",
+              "name": "kwargs"
+            }
+          ]
+        },
+        "global_get_basefolder": {
+          "kind": "method",
+          "parameters": [
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "folder_type"
+            },
+            {
+              "has_default": false,
+              "kind": "var_keyword",
+              "name": "kwargs"
+            }
+          ]
+        },
+        "global_get_boolean": {
+          "kind": "method",
+          "parameters": [
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "path"
+            },
+            {
+              "has_default": false,
+              "kind": "var_keyword",
+              "name": "kwargs"
+            }
+          ]
+        },
+        "global_get_float": {
+          "kind": "method",
+          "parameters": [
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "path"
+            },
+            {
+              "has_default": false,
+              "kind": "var_keyword",
+              "name": "kwargs"
+            }
+          ]
+        },
+        "global_get_int": {
+          "kind": "method",
+          "parameters": [
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "path"
+            },
+            {
+              "has_default": false,
+              "kind": "var_keyword",
+              "name": "kwargs"
+            }
+          ]
+        },
+        "global_has": {
+          "kind": "method",
+          "parameters": [
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "path"
+            },
+            {
+              "has_default": false,
+              "kind": "var_keyword",
+              "name": "kwargs"
+            }
+          ]
+        },
+        "global_remove": {
+          "kind": "method",
+          "parameters": [
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "path"
+            },
+            {
+              "has_default": false,
+              "kind": "var_keyword",
+              "name": "kwargs"
+            }
+          ]
+        },
+        "global_set": {
+          "kind": "method",
+          "parameters": [
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "path"
+            },
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            },
+            {
+              "has_default": false,
+              "kind": "var_keyword",
+              "name": "kwargs"
+            }
+          ]
+        },
+        "global_set_boolean": {
+          "kind": "method",
+          "parameters": [
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "path"
+            },
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            },
+            {
+              "has_default": false,
+              "kind": "var_keyword",
+              "name": "kwargs"
+            }
+          ]
+        },
+        "global_set_float": {
+          "kind": "method",
+          "parameters": [
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "path"
+            },
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            },
+            {
+              "has_default": false,
+              "kind": "var_keyword",
+              "name": "kwargs"
+            }
+          ]
+        },
+        "global_set_int": {
+          "kind": "method",
+          "parameters": [
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "path"
+            },
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "value"
+            },
+            {
+              "has_default": false,
+              "kind": "var_keyword",
+              "name": "kwargs"
+            }
+          ]
+        }
+      }
+    },
+    "octoprint.plugin.core.ControlProperties": {
+      "bases": "",
+      "members": {
+        "all": {
+          "kind": "classmethod",
+          "parameters": []
+        },
+        "attr_author": {
+          "kind": "attribute"
+        },
+        "attr_check": {
+          "kind": "attribute"
+        },
+        "attr_description": {
+          "kind": "attribute"
+        },
+        "attr_disable": {
+          "kind": "attribute"
+        },
+        "attr_disabling_DISCOURAGED": {
+          "kind": "attribute"
+        },
+        "attr_enable": {
+          "kind": "attribute"
+        },
+        "attr_helpers": {
+          "kind": "attribute"
+        },
+        "attr_hidden": {
+          "kind": "attribute"
+        },
+        "attr_hooks": {
+          "kind": "attribute"
+        },
+        "attr_implementation": {
+          "kind": "attribute"
+        },
+        "attr_license": {
+          "kind": "attribute"
+        },
+        "attr_load": {
+          "kind": "attribute"
+        },
+        "attr_name": {
+          "kind": "attribute"
+        },
+        "attr_privacypolicy": {
+          "kind": "attribute"
+        },
+        "attr_pythoncompat": {
+          "kind": "attribute"
+        },
+        "attr_unload": {
+          "kind": "attribute"
+        },
+        "attr_url": {
+          "kind": "attribute"
+        },
+        "attr_version": {
+          "kind": "attribute"
+        },
+        "default_pythoncompat": {
+          "kind": "attribute"
+        }
+      }
+    },
+    "octoprint.plugin.core.EntryPointOrigin": {
+      "bases": "_EntryPointOrigin",
+      "members": {}
+    },
+    "octoprint.plugin.core.FolderOrigin": {
+      "bases": "_FolderOrigin",
+      "members": {}
+    },
+    "octoprint.plugin.core.ModuleOrigin": {
+      "bases": "_ModuleOrigin",
+      "members": {}
+    },
+    "octoprint.plugin.core.Plugin": {
+      "bases": "",
+      "members": {
+        "__init__": {
+          "kind": "method",
+          "parameters": []
+        },
+        "initialize": {
+          "kind": "method",
+          "parameters": []
+        },
+        "on_plugin_disabled": {
+          "kind": "method",
+          "parameters": []
+        },
+        "on_plugin_enabled": {
+          "kind": "method",
+          "parameters": []
+        }
+      }
+    },
+    "octoprint.plugin.core.PluginCantDisable": {
+      "bases": "PluginLifecycleException",
+      "members": {
+        "__init__": {
+          "kind": "method",
+          "parameters": [
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "name"
+            },
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "reason"
+            }
+          ]
+        }
+      }
+    },
+    "octoprint.plugin.core.PluginCantEnable": {
+      "bases": "PluginLifecycleException",
+      "members": {
+        "__init__": {
+          "kind": "method",
+          "parameters": [
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "name"
+            },
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "reason"
+            }
+          ]
+        }
+      }
+    },
+    "octoprint.plugin.core.PluginCantInitialize": {
+      "bases": "PluginLifecycleException",
+      "members": {
+        "__init__": {
+          "kind": "method",
+          "parameters": [
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "name"
+            },
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "reason"
+            }
+          ]
+        }
+      }
+    },
+    "octoprint.plugin.core.PluginInfo": {
+      "bases": "",
+      "members": {
+        "__init__": {
+          "kind": "method",
+          "parameters": [
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "key"
+            },
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "location"
+            },
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "instance"
+            },
+            {
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "name"
+            },
+            {
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "version"
+            },
+            {
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "description"
+            },
+            {
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "author"
+            },
+            {
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "url"
+            },
+            {
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "license"
+            },
+            {
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "parsed_metadata"
+            }
+          ]
+        },
+        "author": {
+          "kind": "property"
+        },
+        "blacklisted": {
+          "kind": "method",
+          "parameters": null
+        },
+        "check": {
+          "kind": "property"
+        },
+        "control_properties": {
+          "kind": "property"
+        },
+        "description": {
+          "kind": "property"
+        },
+        "disable": {
+          "kind": "property"
+        },
+        "disabling_discouraged": {
+          "kind": "property"
+        },
+        "enable": {
+          "kind": "property"
+        },
+        "get_hook": {
+          "kind": "method",
+          "parameters": [
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "hook"
+            }
+          ]
+        },
+        "get_implementation": {
+          "kind": "method",
+          "parameters": [
+            {
+              "has_default": false,
+              "kind": "var_positional",
+              "name": "types"
+            }
+          ]
+        },
+        "helpers": {
+          "kind": "property"
+        },
+        "hidden": {
+          "kind": "property"
+        },
+        "hooks": {
+          "kind": "property"
+        },
+        "implementation": {
+          "kind": "property"
+        },
+        "license": {
+          "kind": "property"
+        },
+        "load": {
+          "kind": "property"
+        },
+        "long_str": {
+          "kind": "method",
+          "parameters": [
+            {
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "show_bundled"
+            },
+            {
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "bundled_strs"
+            },
+            {
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "show_location"
+            },
+            {
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "location_str"
+            },
+            {
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "show_enabled"
+            },
+            {
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "enabled_strs"
+            }
+          ]
+        },
+        "looks_like_plugin": {
+          "kind": "property"
+        },
+        "name": {
+          "kind": "property"
+        },
+        "parsed_metadata": {
+          "kind": "property"
+        },
+        "privacypolicy": {
+          "kind": "property"
+        },
+        "pythoncompat": {
+          "kind": "property"
+        },
+        "unload": {
+          "kind": "property"
+        },
+        "url": {
+          "kind": "property"
+        },
+        "validate": {
+          "kind": "method",
+          "parameters": [
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "phase"
+            },
+            {
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "additional_validators"
+            }
+          ]
+        },
+        "version": {
+          "kind": "property"
+        }
+      }
+    },
+    "octoprint.plugin.core.PluginLifecycleException": {
+      "bases": "Exception",
+      "members": {
+        "__init__": {
+          "kind": "method",
+          "parameters": [
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "name"
+            },
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "reason"
+            },
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "message"
+            }
+          ]
+        }
+      }
+    },
+    "octoprint.plugin.core.PluginManager": {
+      "bases": "",
+      "members": {
+        "__init__": {
+          "kind": "method",
+          "parameters": [
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "plugin_folders"
+            },
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "plugin_bases"
+            },
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "plugin_entry_points"
+            },
+            {
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "logging_prefix"
+            },
+            {
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "plugin_disabled_list"
+            },
+            {
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "plugin_sorting_order"
+            },
+            {
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "plugin_blocklist"
+            },
+            {
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "plugin_restart_needing_hooks"
+            },
+            {
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "plugin_obsolete_hooks"
+            },
+            {
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "plugin_considered_bundled"
+            },
+            {
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "plugin_flags"
+            },
+            {
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "plugin_validators"
+            },
+            {
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "compatibility_ignored_list"
+            }
+          ]
+        },
+        "default_order": {
+          "kind": "attribute"
+        },
+        "disable_plugin": {
+          "kind": "method",
+          "parameters": [
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "name"
+            },
+            {
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "plugin"
+            }
+          ]
+        },
+        "enable_plugin": {
+          "kind": "method",
+          "parameters": [
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "name"
+            },
+            {
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "plugin"
+            },
+            {
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "initialize_implementation"
+            },
+            {
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "startup"
+            }
+          ]
+        },
+        "find_plugins": {
+          "kind": "method",
+          "parameters": [
+            {
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "existing"
+            },
+            {
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "ignore_uninstalled"
+            },
+            {
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "incl_all_found"
+            }
+          ]
+        },
+        "generate_plugin_apikey": {
+          "kind": "method",
+          "parameters": [
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "plugin"
+            },
+            {
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "uses"
+            }
+          ]
+        },
+        "get_filtered_implementations": {
+          "kind": "method",
+          "parameters": [
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "f"
+            },
+            {
+              "has_default": false,
+              "kind": "var_positional",
+              "name": "types"
+            },
+            {
+              "has_default": false,
+              "kind": "var_keyword",
+              "name": "kwargs"
+            }
+          ]
+        },
+        "get_helpers": {
+          "kind": "method",
+          "parameters": [
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "name"
+            },
+            {
+              "has_default": false,
+              "kind": "var_positional",
+              "name": "helpers"
+            }
+          ]
+        },
+        "get_hooks": {
+          "kind": "method",
+          "parameters": [
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "hook"
+            }
+          ]
+        },
+        "get_implementations": {
+          "kind": "method",
+          "parameters": [
+            {
+              "has_default": false,
+              "kind": "var_positional",
+              "name": "types"
+            },
+            {
+              "has_default": false,
+              "kind": "var_keyword",
+              "name": "kwargs"
+            }
+          ]
+        },
+        "get_plugin": {
+          "kind": "method",
+          "parameters": [
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "identifier"
+            },
+            {
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "require_enabled"
+            }
+          ]
+        },
+        "get_plugin_info": {
+          "kind": "method",
+          "parameters": [
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "identifier"
+            },
+            {
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "require_enabled"
+            }
+          ]
+        },
+        "has_any_of_hooks": {
+          "kind": "staticmethod",
+          "parameters": [
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "plugin"
+            },
+            {
+              "has_default": false,
+              "kind": "var_positional",
+              "name": "hooks"
+            }
+          ]
+        },
+        "has_any_of_mixins": {
+          "kind": "staticmethod",
+          "parameters": [
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "plugin"
+            },
+            {
+              "has_default": false,
+              "kind": "var_positional",
+              "name": "mixins"
+            }
+          ]
+        },
+        "has_obsolete_hooks": {
+          "kind": "method",
+          "parameters": [
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "plugin"
+            }
+          ]
+        },
+        "has_restart_needing_hooks": {
+          "kind": "method",
+          "parameters": [
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "plugin"
+            }
+          ]
+        },
+        "has_restart_needing_implementation": {
+          "kind": "method",
+          "parameters": [
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "plugin"
+            }
+          ]
+        },
+        "hook_matches_hooks": {
+          "kind": "staticmethod",
+          "parameters": [
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "hook"
+            },
+            {
+              "has_default": false,
+              "kind": "var_positional",
+              "name": "hooks"
+            }
+          ]
+        },
+        "initialize_implementation": {
+          "kind": "method",
+          "parameters": [
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "name"
+            },
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "plugin"
+            },
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "implementation"
+            },
+            {
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "additional_injects"
+            },
+            {
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "additional_inject_factories"
+            },
+            {
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "additional_pre_inits"
+            },
+            {
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "additional_post_inits"
+            }
+          ]
+        },
+        "initialize_implementation_of_plugin": {
+          "kind": "method",
+          "parameters": [
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "name"
+            },
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "plugin"
+            },
+            {
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "additional_injects"
+            },
+            {
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "additional_inject_factories"
+            },
+            {
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "additional_pre_inits"
+            },
+            {
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "additional_post_inits"
+            }
+          ]
+        },
+        "initialize_implementations": {
+          "kind": "method",
+          "parameters": [
+            {
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "additional_injects"
+            },
+            {
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "additional_inject_factories"
+            },
+            {
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "additional_pre_inits"
+            },
+            {
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "additional_post_inits"
+            }
+          ]
+        },
+        "is_obsolete_hook": {
+          "kind": "method",
+          "parameters": [
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "hook"
+            }
+          ]
+        },
+        "is_plugin_marked": {
+          "kind": "method",
+          "parameters": [
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "name"
+            },
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "flag"
+            }
+          ]
+        },
+        "is_restart_needing_hook": {
+          "kind": "method",
+          "parameters": [
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "hook"
+            }
+          ]
+        },
+        "is_restart_needing_plugin": {
+          "kind": "method",
+          "parameters": [
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "plugin"
+            }
+          ]
+        },
+        "load_plugin": {
+          "kind": "method",
+          "parameters": [
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "name"
+            },
+            {
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "plugin"
+            },
+            {
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "startup"
+            },
+            {
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "initialize_implementation"
+            }
+          ]
+        },
+        "log_all_plugins": {
+          "kind": "method",
+          "parameters": [
+            {
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "show_bundled"
+            },
+            {
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "bundled_str"
+            },
+            {
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "show_location"
+            },
+            {
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "location_str"
+            },
+            {
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "show_enabled"
+            },
+            {
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "enabled_str"
+            },
+            {
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "only_to_handler"
+            }
+          ]
+        },
+        "mark_plugin": {
+          "kind": "method",
+          "parameters": [
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "name"
+            },
+            {
+              "has_default": false,
+              "kind": "var_keyword",
+              "name": "flags"
+            }
+          ]
+        },
+        "mixins_matching_bases": {
+          "kind": "staticmethod",
+          "parameters": [
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "klass"
+            },
+            {
+              "has_default": false,
+              "kind": "var_positional",
+              "name": "bases"
+            }
+          ]
+        },
+        "plugin_hooks": {
+          "kind": "property"
+        },
+        "plugin_timings_logtarget": {
+          "kind": "attribute"
+        },
+        "plugin_timings_message": {
+          "kind": "attribute"
+        },
+        "plugins": {
+          "kind": "property"
+        },
+        "register_message_receiver": {
+          "kind": "method",
+          "parameters": [
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "client"
+            }
+          ]
+        },
+        "reload_plugins": {
+          "kind": "method",
+          "parameters": [
+            {
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "startup"
+            },
+            {
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "initialize_implementations"
+            },
+            {
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "force_reload"
+            }
+          ]
+        },
+        "resolve_plugin_apikey": {
+          "kind": "method",
+          "parameters": [
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "apikey"
+            }
+          ]
+        },
+        "send_plugin_message": {
+          "kind": "method",
+          "parameters": [
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "plugin"
+            },
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "data"
+            },
+            {
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "permissions"
+            }
+          ]
+        },
+        "unload_plugin": {
+          "kind": "method",
+          "parameters": [
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "name"
+            }
+          ]
+        },
+        "unregister_message_receiver": {
+          "kind": "method",
+          "parameters": [
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "client"
+            }
+          ]
+        }
+      }
+    },
+    "octoprint.plugin.core.PluginNeedsRestart": {
+      "bases": "Exception",
+      "members": {
+        "__init__": {
+          "kind": "method",
+          "parameters": [
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "name"
+            }
+          ]
+        }
+      }
+    },
+    "octoprint.plugin.core.RestartNeedingPlugin": {
+      "bases": "Plugin",
+      "members": {}
+    },
+    "octoprint.plugin.core.SortablePlugin": {
+      "bases": "Plugin",
+      "members": {
+        "get_sorting_key": {
+          "kind": "method",
+          "parameters": [
+            {
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "context"
+            }
+          ]
+        }
+      }
+    },
+    "octoprint.plugin.types.AssetPlugin": {
+      "bases": "OctoPrintPlugin, RestartNeedingPlugin",
+      "members": {
+        "get_asset_folder": {
+          "kind": "method",
+          "parameters": []
+        },
+        "get_assets": {
+          "kind": "method",
+          "parameters": []
+        }
+      }
+    },
+    "octoprint.plugin.types.BlueprintPlugin": {
+      "bases": "OctoPrintPlugin, RestartNeedingPlugin",
+      "members": {
+        "csrf_exempt": {
+          "kind": "staticmethod",
+          "parameters": []
+        },
+        "errorhandler": {
+          "kind": "staticmethod",
+          "parameters": [
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "code_or_exception"
+            }
+          ]
+        },
+        "get_blueprint": {
+          "kind": "method",
+          "parameters": []
+        },
+        "get_blueprint_api_prefixes": {
+          "kind": "method",
+          "parameters": []
+        },
+        "get_blueprint_kwargs": {
+          "kind": "method",
+          "parameters": []
+        },
+        "is_blueprint_csrf_protected": {
+          "kind": "method",
+          "parameters": []
+        },
+        "is_blueprint_protected": {
+          "kind": "method",
+          "parameters": []
+        },
+        "limit": {
+          "kind": "staticmethod",
+          "parameters": [
+            {
+              "has_default": false,
+              "kind": "var_positional",
+              "name": "args"
+            },
+            {
+              "has_default": false,
+              "kind": "var_keyword",
+              "name": "kwargs"
+            }
+          ]
+        },
+        "route": {
+          "kind": "staticmethod",
+          "parameters": [
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "rule"
+            },
+            {
+              "has_default": false,
+              "kind": "var_keyword",
+              "name": "options"
+            }
+          ]
+        }
+      }
+    },
+    "octoprint.plugin.types.EnvironmentDetectionPlugin": {
+      "bases": "OctoPrintPlugin, RestartNeedingPlugin",
+      "members": {
+        "get_additional_environment": {
+          "kind": "method",
+          "parameters": []
+        },
+        "on_environment_detected": {
+          "kind": "method",
+          "parameters": [
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "environment"
+            },
+            {
+              "has_default": false,
+              "kind": "var_positional",
+              "name": "args"
+            },
+            {
+              "has_default": false,
+              "kind": "var_keyword",
+              "name": "kwargs"
+            }
+          ]
+        }
+      }
+    },
+    "octoprint.plugin.types.EventHandlerPlugin": {
+      "bases": "OctoPrintPlugin",
+      "members": {
+        "on_event": {
+          "kind": "method",
+          "parameters": [
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "event"
+            },
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "payload"
+            }
+          ]
+        }
+      }
+    },
+    "octoprint.plugin.types.MfaPlugin": {
+      "bases": "OctoPrintPlugin, SortablePlugin, TemplatePlugin",
+      "members": {
+        "has_mfa_credentials": {
+          "kind": "method",
+          "parameters": [
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "request"
+            },
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "user"
+            },
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "data"
+            },
+            {
+              "has_default": false,
+              "kind": "var_positional",
+              "name": "args"
+            },
+            {
+              "has_default": false,
+              "kind": "var_keyword",
+              "name": "kwargs"
+            }
+          ]
+        },
+        "is_mfa_enabled": {
+          "kind": "method",
+          "parameters": [
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "user"
+            }
+          ]
+        }
+      }
+    },
+    "octoprint.plugin.types.OctoPrintPlugin": {
+      "bases": "Plugin",
+      "members": {
+        "__init__": {
+          "kind": "method",
+          "parameters": []
+        },
+        "get_plugin_data_folder": {
+          "kind": "method",
+          "parameters": []
+        },
+        "on_plugin_pending_uninstall": {
+          "kind": "method",
+          "parameters": []
+        },
+        "plugin_apikey": {
+          "kind": "property"
+        }
+      }
+    },
+    "octoprint.plugin.types.ProgressPlugin": {
+      "bases": "OctoPrintPlugin",
+      "members": {
+        "on_print_progress": {
+          "kind": "method",
+          "parameters": [
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "storage"
+            },
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "path"
+            },
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "progress"
+            }
+          ]
+        },
+        "on_slicing_progress": {
+          "kind": "method",
+          "parameters": [
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "slicer"
+            },
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "source_location"
+            },
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "source_path"
+            },
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "destination_location"
+            },
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "destination_path"
+            },
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "progress"
+            }
+          ]
+        }
+      }
+    },
+    "octoprint.plugin.types.ReloadNeedingPlugin": {
+      "bases": "Plugin",
+      "members": {}
+    },
+    "octoprint.plugin.types.SettingsPlugin": {
+      "bases": "OctoPrintPlugin",
+      "members": {
+        "__init__": {
+          "kind": "method",
+          "parameters": []
+        },
+        "config_version_key": {
+          "kind": "attribute"
+        },
+        "get_settings_defaults": {
+          "kind": "method",
+          "parameters": []
+        },
+        "get_settings_preprocessors": {
+          "kind": "method",
+          "parameters": []
+        },
+        "get_settings_reauth_requirements": {
+          "kind": "method",
+          "parameters": []
+        },
+        "get_settings_restricted_paths": {
+          "kind": "method",
+          "parameters": []
+        },
+        "get_settings_version": {
+          "kind": "method",
+          "parameters": []
+        },
+        "on_settings_cleanup": {
+          "kind": "method",
+          "parameters": []
+        },
+        "on_settings_initialized": {
+          "kind": "method",
+          "parameters": []
+        },
+        "on_settings_load": {
+          "kind": "method",
+          "parameters": []
+        },
+        "on_settings_migrate": {
+          "kind": "method",
+          "parameters": [
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "target"
+            },
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "current"
+            }
+          ]
+        },
+        "on_settings_save": {
+          "kind": "method",
+          "parameters": [
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "data"
+            }
+          ]
+        }
+      }
+    },
+    "octoprint.plugin.types.ShutdownPlugin": {
+      "bases": "OctoPrintPlugin, SortablePlugin",
+      "members": {
+        "on_shutdown": {
+          "kind": "method",
+          "parameters": []
+        }
+      }
+    },
+    "octoprint.plugin.types.SimpleApiPlugin": {
+      "bases": "OctoPrintPlugin",
+      "members": {
+        "get_api_commands": {
+          "kind": "method",
+          "parameters": []
+        },
+        "is_api_adminonly": {
+          "kind": "method",
+          "parameters": []
+        },
+        "is_api_protected": {
+          "kind": "method",
+          "parameters": []
+        },
+        "on_api_command": {
+          "kind": "method",
+          "parameters": [
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "command"
+            },
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "data"
+            }
+          ]
+        },
+        "on_api_get": {
+          "kind": "method",
+          "parameters": [
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "request"
+            }
+          ]
+        }
+      }
+    },
+    "octoprint.plugin.types.SlicerPlugin": {
+      "bases": "OctoPrintPlugin",
+      "members": {
+        "cancel_slicing": {
+          "kind": "method",
+          "parameters": [
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "machinecode_path"
+            }
+          ]
+        },
+        "do_slice": {
+          "kind": "method",
+          "parameters": [
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "model_path"
+            },
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "printer_profile"
+            },
+            {
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "machinecode_path"
+            },
+            {
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "profile_path"
+            },
+            {
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "position"
+            },
+            {
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "on_progress"
+            },
+            {
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "on_progress_args"
+            },
+            {
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "on_progress_kwargs"
+            }
+          ]
+        },
+        "get_slicer_default_profile": {
+          "kind": "method",
+          "parameters": []
+        },
+        "get_slicer_extension_tree": {
+          "kind": "method",
+          "parameters": []
+        },
+        "get_slicer_profile": {
+          "kind": "method",
+          "parameters": [
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "path"
+            }
+          ]
+        },
+        "get_slicer_profiles": {
+          "kind": "method",
+          "parameters": [
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "profile_path"
+            }
+          ]
+        },
+        "get_slicer_profiles_lastmodified": {
+          "kind": "method",
+          "parameters": [
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "profile_path"
+            }
+          ]
+        },
+        "get_slicer_properties": {
+          "kind": "method",
+          "parameters": []
+        },
+        "is_slicer_configured": {
+          "kind": "method",
+          "parameters": []
+        },
+        "save_slicer_profile": {
+          "kind": "method",
+          "parameters": [
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "path"
+            },
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "profile"
+            },
+            {
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "allow_overwrite"
+            },
+            {
+              "has_default": true,
+              "kind": "positional_or_keyword",
+              "name": "overrides"
+            }
+          ]
+        }
+      }
+    },
+    "octoprint.plugin.types.StartupPlugin": {
+      "bases": "OctoPrintPlugin, SortablePlugin",
+      "members": {
+        "on_after_startup": {
+          "kind": "method",
+          "parameters": []
+        },
+        "on_startup": {
+          "kind": "method",
+          "parameters": [
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "host"
+            },
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "port"
+            }
+          ]
+        }
+      }
+    },
+    "octoprint.plugin.types.TemplatePlugin": {
+      "bases": "OctoPrintPlugin, ReloadNeedingPlugin",
+      "members": {
+        "get_template_configs": {
+          "kind": "method",
+          "parameters": []
+        },
+        "get_template_folder": {
+          "kind": "method",
+          "parameters": []
+        },
+        "get_template_vars": {
+          "kind": "method",
+          "parameters": []
+        },
+        "is_template_autoescaped": {
+          "kind": "method",
+          "parameters": []
+        },
+        "template_folder_key": {
+          "kind": "property"
+        }
+      }
+    },
+    "octoprint.plugin.types.UiPlugin": {
+      "bases": "OctoPrintPlugin, SortablePlugin",
+      "members": {
+        "get_ui_additional_etag": {
+          "kind": "method",
+          "parameters": [
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "default_additional"
+            }
+          ]
+        },
+        "get_ui_additional_key_data_for_cache": {
+          "kind": "method",
+          "parameters": []
+        },
+        "get_ui_additional_request_data_for_preemptive_caching": {
+          "kind": "method",
+          "parameters": []
+        },
+        "get_ui_additional_tracked_files": {
+          "kind": "method",
+          "parameters": []
+        },
+        "get_ui_custom_etag": {
+          "kind": "method",
+          "parameters": []
+        },
+        "get_ui_custom_lastmodified": {
+          "kind": "method",
+          "parameters": []
+        },
+        "get_ui_custom_template_filter": {
+          "kind": "method",
+          "parameters": [
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "default_template_filter"
+            }
+          ]
+        },
+        "get_ui_custom_tracked_files": {
+          "kind": "method",
+          "parameters": []
+        },
+        "get_ui_data_for_preemptive_caching": {
+          "kind": "method",
+          "parameters": []
+        },
+        "get_ui_permissions": {
+          "kind": "method",
+          "parameters": []
+        },
+        "get_ui_preemptive_caching_additional_unless": {
+          "kind": "method",
+          "parameters": []
+        },
+        "get_ui_preemptive_caching_enabled": {
+          "kind": "method",
+          "parameters": []
+        },
+        "on_ui_render": {
+          "kind": "method",
+          "parameters": [
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "now"
+            },
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "request"
+            },
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "render_kwargs"
+            }
+          ]
+        },
+        "will_handle_ui": {
+          "kind": "method",
+          "parameters": [
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "request"
+            }
+          ]
+        }
+      }
+    },
+    "octoprint.plugin.types.WebcamProviderPlugin": {
+      "bases": "OctoPrintPlugin",
+      "members": {
+        "get_webcam_configurations": {
+          "kind": "method",
+          "parameters": []
+        },
+        "take_webcam_snapshot": {
+          "kind": "method",
+          "parameters": [
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "webcamName"
+            }
+          ]
+        }
+      }
+    },
+    "octoprint.plugin.types.WizardPlugin": {
+      "bases": "OctoPrintPlugin, ReloadNeedingPlugin",
+      "members": {
+        "get_wizard_details": {
+          "kind": "method",
+          "parameters": []
+        },
+        "get_wizard_version": {
+          "kind": "method",
+          "parameters": []
+        },
+        "is_wizard_ignored": {
+          "kind": "classmethod",
+          "parameters": [
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "seen_wizards"
+            },
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "implementation"
+            }
+          ]
+        },
+        "is_wizard_required": {
+          "kind": "method",
+          "parameters": []
+        },
+        "on_wizard_finish": {
+          "kind": "method",
+          "parameters": [
+            {
+              "has_default": false,
+              "kind": "positional_or_keyword",
+              "name": "handled"
+            }
+          ]
+        }
+      }
+    },
+    "octoprint.plugin.types.WrongMfaCredentials": {
+      "bases": "Exception",
+      "members": {}
+    }
+  },
+  "entry_point_group": "octoprint.plugin",
+  "events": {
+    "ALERT": "Alert",
+    "CAPTURE_DONE": "CaptureDone",
+    "CAPTURE_FAILED": "CaptureFailed",
+    "CAPTURE_START": "CaptureStart",
+    "CHART_MARKED": "ChartMarked",
+    "CLIENT_AUTHED": "ClientAuthed",
+    "CLIENT_CLOSED": "ClientClosed",
+    "CLIENT_DEAUTHED": "ClientDeauthed",
+    "CLIENT_OPENED": "ClientOpened",
+    "COMMAND_SUPPRESSED": "CommandSuppressed",
+    "CONNECTED": "Connected",
+    "CONNECTING": "Connecting",
+    "CONNECTIONS_AUTOREFRESHED": "ConnectionsAutorefreshed",
+    "CONNECTIVITY_CHANGED": "ConnectivityChanged",
+    "CONVEYOR": "Conveyor",
+    "COOLING": "Cooling",
+    "DISCONNECTED": "Disconnected",
+    "DISCONNECTING": "Disconnecting",
+    "DWELL": "Dwelling",
+    "EJECT": "Eject",
+    "ERROR": "Error",
+    "E_STOP": "EStop",
+    "FILAMENT_CHANGE": "FilamentChange",
+    "FILE_ADDED": "FileAdded",
+    "FILE_DESELECTED": "FileDeselected",
+    "FILE_MOVED": "FileMoved",
+    "FILE_REMOVED": "FileRemoved",
+    "FILE_SELECTED": "FileSelected",
+    "FIRMWARE_DATA": "FirmwareData",
+    "FOLDER_ADDED": "FolderAdded",
+    "FOLDER_MOVED": "FolderMoved",
+    "FOLDER_REMOVED": "FolderRemoved",
+    "HOME": "Home",
+    "INVALID_TOOL_REPORTED": "InvalidToolReported",
+    "METADATA_ANALYSIS_FINISHED": "MetadataAnalysisFinished",
+    "METADATA_ANALYSIS_STARTED": "MetadataAnalysisStarted",
+    "METADATA_STATISTICS_UPDATED": "MetadataStatisticsUpdated",
+    "MOVIE_DONE": "MovieDone",
+    "MOVIE_FAILED": "MovieFailed",
+    "MOVIE_RENDERING": "MovieRendering",
+    "POSITION_UPDATE": "PositionUpdate",
+    "POSTROLL_END": "PostRollEnd",
+    "POSTROLL_START": "PostRollStart",
+    "POWER_OFF": "PowerOff",
+    "POWER_ON": "PowerOn",
+    "PRINTER_CONTROLS_CHANGED": "PrinterControlsChanged",
+    "PRINTER_PROFILE_ADDED": "PrinterProfileAdded",
+    "PRINTER_PROFILE_DELETED": "PrinterProfileDeleted",
+    "PRINTER_PROFILE_MODIFIED": "PrinterProfileModified",
+    "PRINTER_RESET": "PrinterReset",
+    "PRINTER_STATE_CHANGED": "PrinterStateChanged",
+    "PRINT_CANCELLED": "PrintCancelled",
+    "PRINT_CANCELLING": "PrintCancelling",
+    "PRINT_DONE": "PrintDone",
+    "PRINT_FAILED": "PrintFailed",
+    "PRINT_PAUSED": "PrintPaused",
+    "PRINT_RESUMED": "PrintResumed",
+    "PRINT_STARTED": "PrintStarted",
+    "REGISTERED_MESSAGE_RECEIVED": "RegisteredMessageReceived",
+    "SETTINGS_UPDATED": "SettingsUpdated",
+    "SHUTDOWN": "Shutdown",
+    "SLICING_CANCELLED": "SlicingCancelled",
+    "SLICING_DONE": "SlicingDone",
+    "SLICING_FAILED": "SlicingFailed",
+    "SLICING_PROFILE_ADDED": "SlicingProfileAdded",
+    "SLICING_PROFILE_DELETED": "SlicingProfileDeleted",
+    "SLICING_PROFILE_MODIFIED": "SlicingProfileModified",
+    "SLICING_STARTED": "SlicingStarted",
+    "STARTUP": "Startup",
+    "TOOL_CHANGE": "ToolChange",
+    "TRANSFER_DONE": "TransferDone",
+    "TRANSFER_FAILED": "TransferFailed",
+    "TRANSFER_STARTED": "TransferStarted",
+    "UPDATED_FILES": "UpdatedFiles",
+    "UPLOAD": "Upload",
+    "USER_LOGGED_IN": "UserLoggedIn",
+    "USER_LOGGED_OUT": "UserLoggedOut",
+    "WAITING": "Waiting",
+    "Z_CHANGE": "ZChange"
+  },
+  "format": 1,
+  "functions": {
+    "octoprint.plugin.call_plugin": {
+      "parameters": [
+        {
+          "has_default": false,
+          "kind": "positional_or_keyword",
+          "name": "types"
+        },
+        {
+          "has_default": false,
+          "kind": "positional_or_keyword",
+          "name": "method"
+        },
+        {
+          "has_default": true,
+          "kind": "positional_or_keyword",
+          "name": "args"
+        },
+        {
+          "has_default": true,
+          "kind": "positional_or_keyword",
+          "name": "kwargs"
+        },
+        {
+          "has_default": true,
+          "kind": "positional_or_keyword",
+          "name": "callback"
+        },
+        {
+          "has_default": true,
+          "kind": "positional_or_keyword",
+          "name": "error_callback"
+        },
+        {
+          "has_default": true,
+          "kind": "positional_or_keyword",
+          "name": "sorting_context"
+        },
+        {
+          "has_default": true,
+          "kind": "positional_or_keyword",
+          "name": "initialized"
+        },
+        {
+          "has_default": true,
+          "kind": "positional_or_keyword",
+          "name": "manager"
+        }
+      ]
+    },
+    "octoprint.plugin.plugin_manager": {
+      "parameters": [
+        {
+          "has_default": true,
+          "kind": "positional_or_keyword",
+          "name": "init"
+        },
+        {
+          "has_default": true,
+          "kind": "positional_or_keyword",
+          "name": "plugin_folders"
+        },
+        {
+          "has_default": true,
+          "kind": "positional_or_keyword",
+          "name": "plugin_bases"
+        },
+        {
+          "has_default": true,
+          "kind": "positional_or_keyword",
+          "name": "plugin_entry_points"
+        },
+        {
+          "has_default": true,
+          "kind": "positional_or_keyword",
+          "name": "plugin_disabled_list"
+        },
+        {
+          "has_default": true,
+          "kind": "positional_or_keyword",
+          "name": "plugin_sorting_order"
+        },
+        {
+          "has_default": true,
+          "kind": "positional_or_keyword",
+          "name": "plugin_blocklist"
+        },
+        {
+          "has_default": true,
+          "kind": "positional_or_keyword",
+          "name": "plugin_restart_needing_hooks"
+        },
+        {
+          "has_default": true,
+          "kind": "positional_or_keyword",
+          "name": "plugin_obsolete_hooks"
+        },
+        {
+          "has_default": true,
+          "kind": "positional_or_keyword",
+          "name": "plugin_considered_bundled"
+        },
+        {
+          "has_default": true,
+          "kind": "positional_or_keyword",
+          "name": "plugin_flags"
+        },
+        {
+          "has_default": true,
+          "kind": "positional_or_keyword",
+          "name": "plugin_validators"
+        },
+        {
+          "has_default": true,
+          "kind": "positional_or_keyword",
+          "name": "compatibility_ignored_list"
+        }
+      ]
+    },
+    "octoprint.plugin.plugin_settings": {
+      "parameters": [
+        {
+          "has_default": false,
+          "kind": "positional_or_keyword",
+          "name": "plugin_key"
+        },
+        {
+          "has_default": true,
+          "kind": "positional_or_keyword",
+          "name": "defaults"
+        },
+        {
+          "has_default": true,
+          "kind": "positional_or_keyword",
+          "name": "get_preprocessors"
+        },
+        {
+          "has_default": true,
+          "kind": "positional_or_keyword",
+          "name": "set_preprocessors"
+        },
+        {
+          "has_default": true,
+          "kind": "positional_or_keyword",
+          "name": "settings"
+        }
+      ]
+    },
+    "octoprint.plugin.plugin_settings_for_settings_plugin": {
+      "parameters": [
+        {
+          "has_default": false,
+          "kind": "positional_or_keyword",
+          "name": "plugin_key"
+        },
+        {
+          "has_default": false,
+          "kind": "positional_or_keyword",
+          "name": "instance"
+        },
+        {
+          "has_default": true,
+          "kind": "positional_or_keyword",
+          "name": "settings"
+        }
+      ]
+    }
+  },
+  "hooks": [
+    "octoprint.access.permissions",
+    "octoprint.access.users.factory",
+    "octoprint.accesscontrol.keyvalidator",
+    "octoprint.cli.commands",
+    "octoprint.comm.protocol.action",
+    "octoprint.comm.protocol.atcommand.<phase>",
+    "octoprint.comm.protocol.firmware.capabilities",
+    "octoprint.comm.protocol.firmware.capability_report",
+    "octoprint.comm.protocol.firmware.info",
+    "octoprint.comm.protocol.gcode.<phase>",
+    "octoprint.comm.protocol.gcode.error",
+    "octoprint.comm.protocol.gcode.received",
+    "octoprint.comm.protocol.scripts",
+    "octoprint.comm.protocol.temperatures.received",
+    "octoprint.comm.transport.serial.additional_port_names",
+    "octoprint.comm.transport.serial.factory",
+    "octoprint.events.register_custom_events",
+    "octoprint.filemanager.analysis.factory",
+    "octoprint.filemanager.extension_tree",
+    "octoprint.filemanager.preprocessor",
+    "octoprint.plugin.backup.additional_excludes",
+    "octoprint.plugin.backup.after_backup",
+    "octoprint.plugin.backup.after_restore",
+    "octoprint.plugin.backup.before_backup",
+    "octoprint.plugin.backup.before_restore",
+    "octoprint.plugin.pluginmanager.reconnect_hooks",
+    "octoprint.plugin.softwareupdate.check_config",
+    "octoprint.printer.additional_state_data",
+    "octoprint.printer.estimation.factory",
+    "octoprint.printer.factory",
+    "octoprint.printer.handle_connect",
+    "octoprint.printer.sdcardupload",
+    "octoprint.server.api.after_request",
+    "octoprint.server.api.before_request",
+    "octoprint.server.http.access_validator",
+    "octoprint.server.http.bodysize",
+    "octoprint.server.http.routes",
+    "octoprint.server.sockjs.authed",
+    "octoprint.server.sockjs.emit",
+    "octoprint.server.sockjs.register",
+    "octoprint.system.additional_commands",
+    "octoprint.systeminfo.additional_bundle_files",
+    "octoprint.theming.<dialog>",
+    "octoprint.timelapse.capture.post",
+    "octoprint.timelapse.capture.pre",
+    "octoprint.timelapse.extensions",
+    "octoprint.ui.web.templatetypes"
+  ],
+  "metadata_attributes": [
+    "__plugin_author__",
+    "__plugin_check__",
+    "__plugin_description__",
+    "__plugin_disable__",
+    "__plugin_disabling_discouraged__",
+    "__plugin_enable__",
+    "__plugin_helpers__",
+    "__plugin_hidden__",
+    "__plugin_hooks__",
+    "__plugin_implementation__",
+    "__plugin_license__",
+    "__plugin_load__",
+    "__plugin_name__",
+    "__plugin_privacypolicy__",
+    "__plugin_pythoncompat__",
+    "__plugin_unload__",
+    "__plugin_url__",
+    "__plugin_version__"
+  ],
+  "modules": {
+    "octoprint.plugin": {
+      "AssetPlugin": "class",
+      "BlueprintPlugin": "class",
+      "EnvironmentDetectionPlugin": "class",
+      "EventHandlerPlugin": "class",
+      "MfaPlugin": "class",
+      "OctoPrintPlugin": "class",
+      "Plugin": "class",
+      "PluginFlags": "class",
+      "PluginInfo": "class",
+      "PluginManager": "class",
+      "PluginSettings": "class",
+      "ProgressPlugin": "class",
+      "ReloadNeedingPlugin": "class",
+      "RestartNeedingPlugin": "class",
+      "SettingsPlugin": "class",
+      "ShutdownPlugin": "class",
+      "SimpleApiPlugin": "class",
+      "SlicerPlugin": "class",
+      "SortablePlugin": "class",
+      "StartupPlugin": "class",
+      "TemplatePlugin": "class",
+      "UiPlugin": "class",
+      "WebcamProviderPlugin": "class",
+      "WizardPlugin": "class",
+      "WrongMfaCredentials": "class",
+      "call_plugin": "function",
+      "plugin_manager": "function",
+      "plugin_settings": "function",
+      "plugin_settings_for_settings_plugin": "function"
+    },
+    "octoprint.plugin.core": {
+      "ControlProperties": "class",
+      "EntryPointOrigin": "class",
+      "FolderOrigin": "class",
+      "ModuleOrigin": "class",
+      "Plugin": "class",
+      "PluginCantDisable": "class",
+      "PluginCantEnable": "class",
+      "PluginCantInitialize": "class",
+      "PluginInfo": "class",
+      "PluginLifecycleException": "class",
+      "PluginManager": "class",
+      "PluginNeedsRestart": "class",
+      "RestartNeedingPlugin": "class",
+      "SortablePlugin": "class"
+    },
+    "octoprint.plugin.types": {
+      "AssetPlugin": "class",
+      "BlueprintPlugin": "class",
+      "EnvironmentDetectionPlugin": "class",
+      "EventHandlerPlugin": "class",
+      "MfaPlugin": "class",
+      "OctoPrintPlugin": "class",
+      "Plugin": "class",
+      "ProgressPlugin": "class",
+      "ReloadNeedingPlugin": "class",
+      "RestartNeedingPlugin": "class",
+      "SettingsPlugin": "class",
+      "ShutdownPlugin": "class",
+      "SimpleApiPlugin": "class",
+      "SlicerPlugin": "class",
+      "SortablePlugin": "class",
+      "StartupPlugin": "class",
+      "TemplatePlugin": "class",
+      "UiPlugin": "class",
+      "WebcamProviderPlugin": "class",
+      "WizardPlugin": "class",
+      "WrongMfaCredentials": "class"
+    }
+  },
+  "permissions": {
+    "ADMIN": "ADMIN",
+    "CONNECTION": "CONNECTION",
+    "CONTROL": "CONTROL",
+    "FILES_DELETE": "FILES_DELETE",
+    "FILES_DOWNLOAD": "FILES_DOWNLOAD",
+    "FILES_LIST": "FILES_LIST",
+    "FILES_SELECT": "FILES_SELECT",
+    "FILES_UPLOAD": "FILES_UPLOAD",
+    "GCODE_VIEWER": "GCODE_VIEWER",
+    "MONITOR_TERMINAL": "MONITOR_TERMINAL",
+    "PRINT": "PRINT",
+    "SETTINGS": "SETTINGS",
+    "SETTINGS_READ": "SETTINGS_READ",
+    "SLICE": "SLICE",
+    "STATUS": "STATUS",
+    "SYSTEM": "SYSTEM",
+    "TIMELAPSE_ADMIN": "TIMELAPSE_ADMIN",
+    "TIMELAPSE_DELETE": "TIMELAPSE_DELETE",
+    "TIMELAPSE_DOWNLOAD": "TIMELAPSE_DOWNLOAD",
+    "TIMELAPSE_LIST": "TIMELAPSE_LIST",
+    "TIMELAPSE_MANAGE_UNRENDERED": "TIMELAPSE_MANAGE_UNRENDERED",
+    "WEBCAM": "WEBCAM"
+  },
+  "plugin_info_attributes": [
+    "blocklisted",
+    "bundled",
+    "enabled",
+    "flags",
+    "forced_disabled",
+    "incompatible",
+    "instance",
+    "invalid_syntax",
+    "key",
+    "loaded",
+    "location",
+    "managable",
+    "needs_restart",
+    "origin"
+  ],
+  "plugin_settings_accessors": [
+    "add_overlay",
+    "get",
+    "getBoolean",
+    "getFloat",
+    "getInt",
+    "get_boolean",
+    "get_float",
+    "get_int",
+    "has",
+    "remove",
+    "remove_overlay",
+    "set",
+    "setBoolean",
+    "setFloat",
+    "setInt",
+    "set_boolean",
+    "set_float",
+    "set_int"
+  ]
+}

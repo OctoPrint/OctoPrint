@@ -104,3 +104,71 @@ QUnit.test.each(
         );
     }
 );
+
+QUnit.module("plugin API compatibility", function () {
+    QUnit.test("plugin client API is available", function (assert) {
+        assert.equal(
+            typeof OctoPrintClient.registerPluginComponent,
+            "function",
+            "OctoPrintClient.registerPluginComponent is available"
+        );
+        assert.equal(
+            typeof OctoPrintClient.registerComponent,
+            "function",
+            "OctoPrintClient.registerComponent is available"
+        );
+        assert.equal(
+            typeof OctoPrintClient.prototype.getSimpleApiUrl,
+            "function",
+            "OctoPrintClient.getSimpleApiUrl is available"
+        );
+        assert.equal(
+            typeof OctoPrintClient.prototype.simpleApiGet,
+            "function",
+            "OctoPrintClient.simpleApiGet is available"
+        );
+        assert.equal(
+            typeof OctoPrintClient.prototype.simpleApiCommand,
+            "function",
+            "OctoPrintClient.simpleApiCommand is available"
+        );
+        assert.equal(
+            typeof OctoPrintClient.prototype.getBlueprintUrl,
+            "function",
+            "OctoPrintClient.getBlueprintUrl is available"
+        );
+        assert.ok(OctoPrint.plugins, "OctoPrint.plugins registry is available");
+    });
+
+    QUnit.test("plugin components can be registered", function (assert) {
+        function CompatPluginClient(base) {
+            this.base = base;
+        }
+
+        OctoPrintClient.registerPluginComponent("compat_plugin", CompatPluginClient);
+
+        const client = new OctoPrintClient({baseurl: "/"});
+        assert.ok(
+            client.plugins.compat_plugin instanceof CompatPluginClient,
+            "registered plugin component is instantiated"
+        );
+        assert.strictEqual(
+            client.plugins.compat_plugin.base,
+            client,
+            "plugin component receives the client instance"
+        );
+    });
+
+    QUnit.test("plugin URLs are built as documented", function (assert) {
+        assert.equal(
+            OctoPrint.getSimpleApiUrl("myplugin"),
+            "api/plugin/myplugin",
+            "SimpleApiPlugin URL"
+        );
+        assert.equal(
+            OctoPrint.getBlueprintUrl("myplugin"),
+            "plugin/myplugin/",
+            "BlueprintPlugin URL"
+        );
+    });
+});

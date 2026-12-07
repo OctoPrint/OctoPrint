@@ -5,6 +5,10 @@ developed as **DecaPrint**. The rebrand is **not applied yet**: the Python packa
 console script, config directory, plugin API and most docs still say
 `octoprint` / `OctoPrint`. Keep it that way unless a rename is explicitly requested.
 
+**The plugin API is frozen.** An OctoPrint plugin must run unmodified on DecaPrint;
+never remove, rename or incompatibly change anything a plugin can depend on. See
+[Plugin API compatibility](#plugin-api-compatibility).
+
 DecaPrint is a server plus web UI for controlling consumer 3D printers. Back end is
 Python (Flask for the app, Tornado for HTTP/WebSocket, SockJS for push), front end is
 Knockout.js with jQuery on Bootstrap 2. Everything is driven by a plugin system.
@@ -104,6 +108,51 @@ basedir, and bundled modules under `octoprint.plugins.*`. Hooks are invoked with
 Scaffold a plugin with `octoprint dev plugin:new`; migrate legacy packaging with
 `octoprint dev plugin:migrate-to-pyproject`. Docs: `docs/plugins/`.
 
+## Plugin API compatibility
+
+**The OctoPrint plugin API is a hard compatibility contract.** DecaPrint is a drop-in
+replacement, so a plugin written against OctoPrint must run unmodified. Never remove,
+rename, reorder or incompatibly change anything a plugin can depend on. Additions are
+welcome; breaking changes are not — not even with a deprecation period. The old name
+stays, permanently.
+
+The contract covers at least:
+
+- every mixin in `octoprint.plugin` / `plugin/types.py`, its base classes, methods,
+  properties and signatures (new parameters must be optional and appended);
+- the public names in `octoprint.plugin` and `octoprint.plugin.core` (`Plugin`,
+  `PluginInfo`, `PluginManager`, `PluginSettings`, `PluginFlags`, the exception
+  types, `call_plugin`, …);
+- `PluginSettings` accessors (`get`, `set_int`, `global_*`, the deprecated camelCase
+  aliases, `add_overlay`, …);
+- module level `__plugin_*` metadata in `ControlProperties` and the attributes of
+  `PluginInfo`;
+- hook names documented in `docs/plugins/hooks.rst`, including the dynamic
+  `<phase>`/`<dialog>` forms, and the helper contracts plugins provide through
+  `__plugin_helpers__`;
+- event names in `octoprint.events.Events`, permission keys in
+  `octoprint.access.permissions.Permissions`, and the `octoprint.plugin` entry point
+  group;
+- the JS client plugin API (`OctoPrintClient.registerPluginComponent`,
+  `OctoPrint.plugins`, `getSimpleApiUrl`, `simpleApiGet`, `simpleApiCommand`,
+  `getBlueprintUrl`).
+
+Extend the frozen baseline whenever you add API. It lives in
+`tests/plugin/_plugin_api_snapshot.json` and is checked by
+`tests/plugin/test_api_compatibility.py`; `tests/plugin/_compat_plugins/` contains a
+legacy plugin that must keep loading. The snapshot is append-only:
+
+```bash
+pytest tests/plugin/test_api_compatibility.py
+python tests/plugin/test_api_compatibility.py --update   # additive only, refuses on breakage
+```
+
+`--update` refuses to run when an existing entry disappeared, changed shape or got an
+incompatible signature, so a green run after `--update` proves the change was
+additive. Never delete or rewrite existing snapshot entries, and never relax a test to
+accept a break — fix the code or keep a compatibility shim/alias indefinitely instead.
+The same guarantee applies to the JS client tests in `tests/static/js/test-client-base.js`.
+
 ## Tests
 
 `pytest` runs `src` **and** `tests` with `--doctest-modules`, so `>>>` examples in
@@ -118,6 +167,11 @@ ignored.
   `tests/http_api/conftest.py` and `.github/ci/e2econfig`).
 - E2E: Playwright in `tests/playwright` (`NO_SERVER` to reuse a server).
 - QUnit: `tests/static/js`, run through `node-qunit-puppeteer`.
+- Plugin API compatibility: `tests/plugin/test_api_compatibility.py` checks the frozen
+  snapshot in `tests/plugin/_plugin_api_snapshot.json` and loads a legacy plugin from
+  `tests/plugin/_compat_plugins/`; `tests/static/js/test-client-base.js` covers the JS
+  client plugin helpers. Run it for anything touching `src/octoprint/plugin/`, hooks,
+  events, permissions, plugin metadata or the JS client.
 
 ## Style and linting
 
@@ -137,6 +191,7 @@ full matrix.
 | New REST endpoint | `server/api/<area>.py`, import it in `server/api/__init__.py`, add a permission |
 | New config option | field + docstring in `schema/config/<section>.py`, read with `settings.get` |
 | New event | constant in `events.py`, fire with `eventManager().fire`, document in `docs/events/index.rst` |
+| Plugin API / mixin / hook | additive only; extend the frozen snapshot and run the compatibility suite — see [Plugin API compatibility](#plugin-api-compatibility) |
 | New bundled plugin | `src/octoprint/plugins/<name>/` with `__plugin_*` metadata |
 | New CLI command | `src/octoprint/cli/<name>.py`, expose `cli`, register in `cli/__init__.py` |
 | UI text | `{{ _("…") }}` / `gettext`, then `task babel-refresh` |
@@ -153,6 +208,9 @@ full matrix.
   surrounding template before reaching for modern UI idioms.
 - The import package and PyPI distribution are both `octoprint`/`OctoPrint`. Third-party
   plugins pin against that name, so renaming it breaks the plugin ecosystem.
+- `tests/plugin/_plugin_api_snapshot.json` is a compatibility baseline, not a
+  changelog. Deleting entries or regenerating it from scratch defeats the guarantee;
+  `--update` never removes an entry or tightens a signature.
 - Translations exist twice: sources in `translations/`, compiled runtime copies in
   `src/octoprint/translations/`. After changing strings run `babel-refresh`,
   `babel-compile` and `babel-bundle`.
