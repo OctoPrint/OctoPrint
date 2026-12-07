@@ -783,8 +783,11 @@ $(function () {
         // Bulk events (e.g. the analysis backlog finishing one file at a time
         // on startup) must not each trigger a refresh of the file list.
         self._requestDataDebounced = _.debounce(function () {
+            // An active search loads the full tree itself and must not have the
+            // list ripped out from under it by an unrelated refresh.
+            if (self.searchQuery()) return;
             self.requestData();
-        }, 1000);
+        }, 3000);
 
         self.fromResponse = function (response, params) {
             const focus = params ? params.focus || [] : [];
@@ -841,6 +844,11 @@ $(function () {
                         element.addClass("highlight");
                     }
                 });
+
+                if (self.searchQuery() && self.searchQuery().trim() !== "") {
+                    // keep an active search working across a refresh
+                    self.performSearch();
+                }
             });
         };
 
