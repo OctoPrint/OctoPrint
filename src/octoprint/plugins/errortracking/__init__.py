@@ -18,10 +18,10 @@ from octoprint.util.version import (
 )
 
 SENTRY_URL_SERVER = (
-    "https://e0c58d6fbcdf86f16662f3ec2462ce4b@o118517.ingest.us.sentry.io/1373987"
+    "https://dcfa8d659e373c2d8502795b191b0068@o118517.ingest.us.sentry.io/1373987"
 )
 SENTRY_URL_COREUI = (
-    "https://7396e310041e4bd4e763c8e642d49648@o118517.ingest.us.sentry.io/1374096"
+    "https://d28a1bb1e204b937b7303f787b2a129c@o118517.ingest.us.sentry.io/1374096"
 )
 
 SETTINGS_DEFAULTS = {
