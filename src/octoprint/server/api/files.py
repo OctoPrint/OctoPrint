@@ -1443,8 +1443,8 @@ def gcodeFileCommand(storage, path=""):
                         # to move filename to this folder under the same name
                         sanitized_destination = fileManager.join_path(
                             dst_storage,
-                            fileManager.sanitize_path(destination),
-                            fileManager.sanitize_name(name),
+                            fileManager.sanitize_path(dst_storage, destination),
+                            fileManager.sanitize_name(dst_storage, name),
                         )
 
                     if (
