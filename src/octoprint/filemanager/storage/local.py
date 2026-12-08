@@ -920,7 +920,7 @@ class LocalFileStorage(StorageInterface):
         metadata = self._get_metadata(path)
         metadata_dirty = False
 
-        if name not in metadata:
+        if not os.path.exists(os.path.join(path, name)):
             return
 
         metadata = self._copied_metadata(metadata, name)
