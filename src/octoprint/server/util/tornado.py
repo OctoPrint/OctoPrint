@@ -11,7 +11,7 @@ import os
 import re
 import secrets
 import sys
-from typing import Any
+from typing import Any, Optional
 from urllib.parse import urlparse
 
 import tornado
@@ -2447,7 +2447,7 @@ def validation_chain(*validators):
 
 def _parse_request_range(
     range_header: str,
-) -> tuple[int | None, int | None] | None:
+) -> Optional[tuple[Optional[int], Optional[int]]]:
     """Parses a Range header.
 
     Returns either ``None`` or tuple ``(start, end)``.
@@ -2496,7 +2496,7 @@ def _parse_request_range(
     return (start, end)
 
 
-def _get_content_range(start: int | None, end: int | None, total: int) -> str:
+def _get_content_range(start: Optional[int], end: Optional[int], total: int) -> str:
     """Returns a suitable Content-Range header:
 
     >>> print(_get_content_range(None, 1, 4))
@@ -2511,7 +2511,7 @@ def _get_content_range(start: int | None, end: int | None, total: int) -> str:
     return f"bytes {start}-{end}/{total}"
 
 
-def _int_or_none(val: str) -> int | None:
+def _int_or_none(val: str) -> Optional[int]:
     val = val.strip()
     if val == "":
         return None
