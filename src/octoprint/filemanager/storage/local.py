@@ -796,7 +796,7 @@ class LocalFileStorage(StorageInterface):
         metadata = self.get_metadata(path)
         return metadata and "analysis" in metadata
 
-    def get_metadata(self, path: str, default=None) -> dict:
+    def get_metadata(self, path: str, default=None) -> typing.Optional[dict]:
         path, name = self.sanitize(path)
         return self._get_metadata_entry(path, name, default=default)
 

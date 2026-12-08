@@ -489,7 +489,7 @@ class StorageInterface:
         """
         raise NotImplementedError()
 
-    def get_metadata(self, path: str, default=None) -> dict:
+    def get_metadata(self, path: str, default=None) -> Optional[dict]:
         """
         Retrieves the metadata for the file ``path``.
 
