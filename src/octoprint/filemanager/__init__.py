@@ -1291,7 +1291,7 @@ class FileManager:
     def has_analysis(self, location, path):
         return self._storage(location).has_analysis(path)
 
-    def get_metadata(self, location: str, path: str) -> dict:
+    def get_metadata(self, location: str, path: str) -> Optional[dict]:
         return self._storage(location).get_metadata(path)
 
     @deprecated(
