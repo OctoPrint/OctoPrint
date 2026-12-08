@@ -48,7 +48,7 @@ from octoprint.util import (
     sanitize_ascii,
     to_unicode,
 )
-from octoprint.util.files import m20_timestamp_to_unix_timestamp
+from octoprint.util.files import m20_timestamp_to_unix_timestamp, sanitize_filename
 from octoprint.util.platform import get_os, set_close_exec
 
 _logger = logging.getLogger(__name__)
@@ -192,6 +192,8 @@ STANDARD_BAUDRATES = [115200, 250000, 230400, 57600, 38400, 19200, 9600]
 # standard baudrates, sorted by likelihood
 
 SDFileData = namedtuple("SDFileData", ["name", "size", "timestamp", "longname"])
+
+BLOCKED_WHILE_STREAMING = re.compile(r"(?:^|\s)M0*(?:29|33)(?:[^0-9]|$)")
 
 
 def serialList():
@@ -1605,7 +1607,9 @@ class MachineCom:
             )
         else:
             # either LFN_WRITE is supported, or this is not a gcode file
-            return os.path.basename(filename)
+            return sanitize_filename(
+                os.path.basename(filename), really_universal=True, safe_chars="-_.()[]~ "
+            )
 
     def startFileTransfer(
         self, path_or_file, filename, remote=None, special=False, tags=None
@@ -4651,6 +4655,13 @@ class MachineCom:
                 if not results:
                     # command is no more, return
                     return False
+            elif "source:file" in tags and BLOCKED_WHILE_STREAMING.search(cmd):
+                # Shenanigans are going on, someone is trying to send a blocked command while we are sending a file!
+                self._dual_log(
+                    f'Suppressed "{cmd}" from streamed file while streaming to printer\'s storage',
+                    level=logging.WARNING,
+                )
+                return False
             else:
                 results = [(cmd, cmd_type, gcode, subcode, tags)]
 
