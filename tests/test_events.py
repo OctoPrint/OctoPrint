@@ -23,27 +23,51 @@ def test_to_identifier(value, expected):
 
 
 @pytest.mark.parametrize(
-    "params, shell, expected",
+    "command, params, shell, expected",
     (
-        ({"a": "b"}, False, {"a": "b"}),
-        ({"a": "b"}, True, {"a": "b"}),
+        ("foo {a} bar", {"a": "b"}, False, ["foo b bar"]),
+        ("foo {a} bar", {"a": "b"}, True, ["foo b bar"]),
         (
-            {"a": "test.gcode;rm -rf /;#.gcode"},
-            False,
-            {"a": "test.gcode;rm -rf /;#.gcode"},
-        ),
-        (
+            "foo {a} bar",
             {"a": "test.gcode;rm -rf /;#.gcode"},
             True,
-            {"a": "'test.gcode;rm -rf /;#.gcode'"},
+            ["foo 'test.gcode;rm -rf /;#.gcode' bar"],
         ),
+        (
+            "foo '{a}' bar",
+            {"a": "test.gcode;rm -rf /;#.gcode"},
+            True,
+            ["foo 'test.gcode;rm -rf /;#.gcode' bar"],
+        ),
+        (
+            "foo '{a}' bar",
+            {"a": "`touch pwned`"},
+            True,
+            ["foo '`touch pwned`' bar"],
+        ),
+        (
+            'foo "{a}" bar',
+            {"a": "`touch pwned`"},
+            True,
+            ['foo "\\`touch pwned\\`" bar'],
+        ),
+        (
+            "foo '{a}' bar",
+            {"a": "'$(touch pwned)'"},
+            True,
+            ["foo ''\"'\"'$(touch pwned)'\"'\"'' bar"],
+        ),
+        ("foo $(subshell {a}) bar", {"a": "b"}, False, ["foo $(subshell b) bar"]),
+        ("foo $(subshell {a}) bar", {"a": "b"}, True, []),
+        ("foo `subshell {a}` bar", {"a": "b"}, False, ["foo `subshell b` bar"]),
+        ("foo `subshell {a}` bar", {"a": "b"}, True, []),
     ),
 )
-def test_escape_system_commands(params, shell, expected):
+def test_escape_system_commands(command, params, shell, expected):
     printer = mock.Mock()
-    sub = octoprint.events.SystemEventSubscription(printer, "test123", shell=shell)
+    sub = octoprint.events.SystemEventSubscription(printer, command, shell=shell)
 
-    actual = sub._escape_params(params)
+    actual = sub._prepare_commands(params)
 
     assert actual == expected
 

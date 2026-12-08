@@ -8,8 +8,10 @@ import logging
 import queue
 import re
 import shlex
+import string
 import subprocess
 import threading
+from typing import Any
 
 import octoprint.plugin
 from octoprint.settings import settings
@@ -524,6 +526,8 @@ class GcodeEventSubscription(EventSubscription):
 
 
 class SystemEventSubscription(EventSubscription):
+    SUBSHELL_PATTERN = re.compile(r"(?:\$\(.*\))|(?:`.*`)")
+
     def __init__(self, printer, *commands: str, **kwargs):
         super().__init__(printer, *commands, **kwargs)
 
@@ -534,10 +538,19 @@ class SystemEventSubscription(EventSubscription):
         self.shell = kwargs.get("shell", True)
         self.cwd = kwargs.get("cwd", None)
 
-    def _escape_params(self, params):
-        if self.shell:
-            return {key: shlex.quote(str(value)) for key, value in params.items()}
-        return params
+    def _prepare_commands(self, params):
+        if not self.shell:
+            return super()._prepare_commands(params)
+
+        prepared = []
+        for command in self.commands:
+            if self.SUBSHELL_PATTERN.search(command):
+                self._logger.warning(
+                    f"Command '{command}' contains a sub shell. This is not supported for security reasons. Ignoring this handler"
+                )
+                return []
+            prepared.append(_format_shell(command, params))
+        return prepared
 
     def _execute(self, event, commands):
         def process():
@@ -571,3 +584,92 @@ class SystemEventSubscription(EventSubscription):
         t = threading.Thread(target=process)
         t.daemon = True
         t.start()
+
+
+def _escape_for_shell(value: str, quote: Any) -> str:
+    """
+    >>> _escape_for_shell("`touch /tmp/pwned`", None)
+    "'`touch /tmp/pwned`'"
+    >>> _escape_for_shell("$(touch /tmp/pwned)", None)
+    "'$(touch /tmp/pwned)'"
+    >>> _escape_for_shell("`touch /tmp/pwned`", "'")
+    '`touch /tmp/pwned`'
+    >>> _escape_for_shell("$(touch /tmp/pwned)", "'")
+    '$(touch /tmp/pwned)'
+    >>> _escape_for_shell("$(touch '/tmp/pwned')", "'")
+    '$(touch \\\'"\\\'"\\\'/tmp/pwned\\\'"\\\'"\\\')'
+    >>> _escape_for_shell("`touch /tmp/pwned`", '"')
+    '\\\\`touch /tmp/pwned\\\\`'
+    >>> _escape_for_shell("$(touch /tmp/pwned)", '"')
+    '\\\\$(touch /tmp/pwned)'
+    >>> _escape_for_shell('$(touch "/tmp/pwned")', '"')
+    '\\\\$(touch \\\\"/tmp/pwned\\\\")'
+    """
+    if quote == "'":
+        # mostly escaped, but turn internal ' into closing ' + "'" + opening ' (' cannot be escaped in single quotes, compare https://www.gnu.org/software/bash/manual/html_node/Single-Quotes.html)
+        return value.replace("'", "'\"'\"'")
+    elif quote == '"':
+        # backslash escape \, ", $, ` (compare https://www.gnu.org/software/bash/manual/html_node/Double-Quotes.html)
+        return re.sub(r'([\\"$`])', r"\\\1", value)
+    else:
+        # not already quoted, shlex is ok to use here
+        return shlex.quote(value)
+
+
+def _format_shell(command: str, params: dict[str, Any]) -> str:
+    """
+    Customer formatter that makes sure values are escaped as needed by
+    the surrounding quoting.
+
+    Examples:
+
+    >>> _format_shell("foo {a} bar", {"a": "`touch /tmp/pwned`"})
+    "foo '`touch /tmp/pwned`' bar"
+    >>> _format_shell("foo {a} bar", {"a": "$(touch /tmp/pwned)"})
+    "foo '$(touch /tmp/pwned)' bar"
+    >>> _format_shell('foo "{a}" bar', {"a": "`touch /tmp/pwned`"})
+    'foo "\\\\`touch /tmp/pwned\\\\`" bar'
+    >>> _format_shell('foo "{a}" bar', {"a": "$(touch /tmp/pwned)"})
+    'foo "\\\\$(touch /tmp/pwned)" bar'
+    >>> _format_shell("foo '{a}' bar", {"a": "`touch /tmp/pwned`"})
+    "foo '`touch /tmp/pwned`' bar"
+    >>> _format_shell("foo '{a}' bar", {"a": "$(touch /tmp/pwned)"})
+    "foo '$(touch /tmp/pwned)' bar"
+    >>> _format_shell('foo \\"{a}\\" bar', {"a": "$(touch /tmp/pwned)"})
+    'foo "\\\\$(touch /tmp/pwned)" bar'
+    """
+
+    formatter = string.Formatter()
+    result = []
+    quote = None
+    escaped = False
+
+    for literal, field, spec, conversion in formatter.parse(command):
+        # go through preceding literal text, character by character
+        for c in literal:
+            if escaped:
+                escaped = False
+            elif quote != "'" and c == "\\":
+                escaped = True
+            elif quote is None and c in ("'", '"'):
+                quote = c
+            elif c == quote:
+                quote = None
+        result.append(literal)
+
+        # process placeholder
+        if field is not None:
+            if escaped:
+                result.append("\\")
+                escaped = False
+
+            # apply format
+            value, _ = formatter.get_field(field, (), params)
+            value = formatter.format_field(
+                formatter.convert_field(value, conversion), spec or ""
+            )
+
+            # append escaped value
+            result.append(_escape_for_shell(str(value), quote))
+
+    return "".join(result)
