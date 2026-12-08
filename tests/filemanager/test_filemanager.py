@@ -636,8 +636,7 @@ class FileManagerTest(unittest.TestCase):
         mocked_tempfile.return_value = temp_file
 
         # mock metadata on local storage
-        metadata = {"hash": "aabbccddeeff"}
-        self.local_storage.get_metadata.return_value = metadata
+        self.local_storage.get_metadata.return_value = None
 
         # mock printer profile
         expected_printer_profile = {"id": "_default", "name": "My Default Profile"}
