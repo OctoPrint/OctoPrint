@@ -1362,11 +1362,8 @@ def with_revalidation_checking(
             if etag is None:
                 etag = etag_factory(lm=lm)
 
-            if flask.request.if_none_match and flask.request.if_modified_since:
-                # use both
-                return check_lastmodified(lm) and check_etag(etag)
-            elif flask.request.if_none_match:
-                # use only ETag
+            if flask.request.if_none_match:
+                # If-None-Match takes precedence over If-Modified-Since, see RFC 9110 section 13.2.2
                 return check_etag(etag)
             elif flask.request.if_modified_since:
                 # use only Last-Modified

@@ -660,8 +660,11 @@ def index():
         )
 
         def check_etag_and_lastmodified():
-            lastmodified_ok = util.flask.check_lastmodified(current_lastmodified)
             etag_ok = util.flask.check_etag(current_etag)
+            if request.if_none_match:
+                # If-None-Match takes precedence over If-Modified-Since, see RFC 9110 section 13.2.2
+                return etag_ok
+            lastmodified_ok = util.flask.check_lastmodified(current_lastmodified)
             return lastmodified_ok and etag_ok
 
         def validate_cache(cached):
@@ -1837,6 +1840,9 @@ def _check_etag_and_lastmodified_for_i18n():
     etag_ok = util.flask.check_etag(
         _compute_etag_for_i18n(request.view_args["locale"], request.view_args["domain"])
     )
+    if request.if_none_match:
+        # If-None-Match takes precedence over If-Modified-Since, see RFC 9110 section 13.2.2
+        return etag_ok
 
     lastmodified = _compute_date_for_i18n(locale, domain)
     lastmodified_ok = lastmodified is None or util.flask.check_lastmodified(lastmodified)
