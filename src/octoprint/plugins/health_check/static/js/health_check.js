@@ -435,7 +435,7 @@ $(function () {
                     : "") +
                 "</ul><p>" +
                 gettext(
-                    "System event handlers with enabled <code>shell</code> support can get abused, e.g. by uploading files with specially crafted file names. This can even lead to code getting executed on your OctoPrint server that you didn't intend to execute. While OctoPrint does its best to sanitize the generated commands to prevent something like this from happening, the past has shown that it is sadly impossible to 100% secure this vector as long as <code>shell</code> support stays enabled. Thus <code>shell</code> mode should be avoided at all costs. Only use it if you are <strong>absolutely</strong> sure that only trustworthy people can access your OctoPrint instance in any way."
+                    "System event handlers with enabled <code>shell</code> support can get abused, e.g. by uploading files with specially crafted file names. This can even lead to code getting executed on your OctoPrint server that you didn't intend to execute. While OctoPrint does its best to sanitize the generated commands to prevent something like this from happening, the past has shown that it is sadly impossible to fully secure this vector as long as <code>shell</code> support stays enabled. Thus <code>shell</code> mode should be avoided at all costs. Only use it if you are <strong>absolutely</strong> sure that only trustworthy people can access your OctoPrint instance in any way."
                 ) +
                 '</p><p><a href="https://faq.octoprint.org/system-events-shell" rel="noopener noreferrer" target="_blank">' +
                 gettext("Read more about this in the FAQ") +
