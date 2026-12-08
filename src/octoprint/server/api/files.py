@@ -458,10 +458,11 @@ def _getFileList(
         cache_key = f"{origin}:{path}:{recursive}:{filter}"
         files, lastmodified, storage_hash = _file_cache.get(cache_key, ([], None, None))
         # recursive needs to be True for so we get lastmodified & hash of whole subtree - #3422
+        current_storage_hash = fileManager.hash(origin, path=path, recursive=True)
         if (
             not allow_from_cache
             or storage_hash is None
-            or storage_hash != fileManager.hash(origin, path=path, recursive=True)
+            or storage_hash != current_storage_hash
             or lastmodified is None
             or lastmodified < fileManager.last_modified(origin, path=path, recursive=True)
         ):
@@ -478,7 +479,7 @@ def _getFileList(
                 .values()
             )
             lastmodified = fileManager.last_modified(origin, path=path, recursive=True)
-            _file_cache[cache_key] = (files, lastmodified, storage_hash)
+            _file_cache[cache_key] = (files, lastmodified, current_storage_hash)
 
     return _analyse_and_convert_recursively(origin, files, extension_tree=extension_tree)
 
