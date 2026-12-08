@@ -574,7 +574,6 @@ class Server:
 
         # setup octoprint's flask json serialization/deserialization
         app.json = OctoPrintJsonProvider(app)
-        app.json.compact = False
 
         s = settings()
 
