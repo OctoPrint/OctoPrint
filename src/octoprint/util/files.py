@@ -77,6 +77,18 @@ def sanitize_filename(name, really_universal=False, safe_chars="-_.()[] "):
     return result.lstrip(".")
 
 
+def sanitize_pathnames(path, really_universal=False, safe_chars="-_.()[] "):
+    if "\\" in path:
+        raise ValueError("name must not contain \\")
+
+    return "/".join(
+        [
+            sanitize_filename(x, really_universal=really_universal, safe_chars=safe_chars)
+            for x in path.split("/")
+        ]
+    )
+
+
 def get_dos_filename(
     input,
     existing_filenames=None,
