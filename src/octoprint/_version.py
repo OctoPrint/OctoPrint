@@ -46,8 +46,8 @@ BRANCH_VERSIONS = [
     # bugfix is the branch for preparation of the 2.0.x bugfix releases
     # so are any bug/... branches
     {
-        "tag": "2.0.3",
-        "commit": "38fd87601464ec921eacab28315b2d7944f13f07",
+        "tag": "2.0.4",
+        "commit": "7bcf9431e3d9fa06484fcebc24dda7fb41ac2c5e",
         "patterns": ["bugfix", "bug/.*"],
     },
     # next is currently the branch for preparation of 2.0.0rc8
