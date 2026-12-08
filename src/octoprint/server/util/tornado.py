@@ -1573,10 +1573,12 @@ class StorageFileDownloadHandler(
         if range_header:
             # As per RFC 2616 14.16, if an invalid Range header is specified,
             # the request will be treated as if the header didn't exist.
-            request_range = tornado.httputil._parse_request_range(range_header)
+            request_range = _parse_request_range(range_header)
 
         start = end = None
-        if size is not None and request_range:
+        if (
+            size is not None and request_range
+        ):  # we only eval range requests if we have a size
             start, end = request_range
             if start is not None and start < 0:
                 start += size
@@ -1608,19 +1610,21 @@ class StorageFileDownloadHandler(
                 self.set_status(206)  # Partial Content
                 self.set_header(
                     "Content-Range",
-                    tornado.httputil._get_content_range(start, end, size),
+                    _get_content_range(start, end, size),
                 )
 
-        if start is not None and end is not None:
+        if start is not None and end is not None:  # range request w/ start & end
             content_length = end - start
-        elif end is not None:
+        elif end is not None:  # range request w/ end
             content_length = end
-        elif start is not None:
+        elif start is not None:  # range request w/ start
             content_length = size - start
         else:
-            content_length = size
-        self.set_header("Content-Length", content_length)
-        self.set_header("X-Original-Content-Length", str(content_length))
+            content_length = size  # no range request evaluated
+
+        if content_length is not None:
+            self.set_header("Content-Length", content_length)
+            self.set_header("X-Original-Content-Length", str(content_length))
         ### /Range handling
 
         content_type = get_mime_type(filename)
@@ -2436,3 +2440,79 @@ def validation_chain(*validators):
             validator(request)
 
     return f
+
+
+##~~ taken from tornado.httputil
+
+
+def _parse_request_range(
+    range_header: str,
+) -> tuple[int | None, int | None] | None:
+    """Parses a Range header.
+
+    Returns either ``None`` or tuple ``(start, end)``.
+    Note that while the HTTP headers use inclusive byte positions,
+    this method returns indexes suitable for use in slices.
+
+    >>> start, end = _parse_request_range("bytes=1-2")
+    >>> start, end
+    (1, 3)
+    >>> [0, 1, 2, 3, 4][start:end]
+    [1, 2]
+    >>> _parse_request_range("bytes=6-")
+    (6, None)
+    >>> _parse_request_range("bytes=-6")
+    (-6, None)
+    >>> _parse_request_range("bytes=-0")
+    (None, 0)
+    >>> _parse_request_range("bytes=")
+    (None, None)
+    >>> _parse_request_range("foo=42")
+    >>> _parse_request_range("bytes=1-2,6-10")
+
+    Note: only supports one range (ex, ``bytes=1-2,6-10`` is not allowed).
+
+    See [0] for the details of the range header.
+
+    [0]: http://greenbytes.de/tech/webdav/draft-ietf-httpbis-p5-range-latest.html#byte.ranges
+    """
+    unit, _, value = range_header.partition("=")
+    unit, value = unit.strip(), value.strip()
+    if unit != "bytes":
+        return None
+    start_b, _, end_b = value.partition("-")
+    try:
+        start = _int_or_none(start_b)
+        end = _int_or_none(end_b)
+    except ValueError:
+        return None
+    if end is not None:
+        if start is None:
+            if end != 0:
+                start = -end
+                end = None
+        else:
+            end += 1
+    return (start, end)
+
+
+def _get_content_range(start: int | None, end: int | None, total: int) -> str:
+    """Returns a suitable Content-Range header:
+
+    >>> print(_get_content_range(None, 1, 4))
+    bytes 0-0/4
+    >>> print(_get_content_range(1, 3, 4))
+    bytes 1-2/4
+    >>> print(_get_content_range(None, None, 4))
+    bytes 0-3/4
+    """
+    start = start or 0
+    end = (end or total) - 1
+    return f"bytes {start}-{end}/{total}"
+
+
+def _int_or_none(val: str) -> int | None:
+    val = val.strip()
+    if val == "":
+        return None
+    return int(val)
