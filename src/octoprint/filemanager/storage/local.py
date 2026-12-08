@@ -1311,7 +1311,6 @@ class LocalFileStorage(StorageInterface):
                             save=False,
                             metadata=metadata,
                         )
-                        metadata_dirty = True
 
                     else:
                         entry_metadata = {}
@@ -1353,7 +1352,6 @@ class LocalFileStorage(StorageInterface):
                             save=False,
                             metadata=metadata,
                         )
-                        metadata_dirty = True
 
                     storage_entry = StorageFile(
                         name=name,
