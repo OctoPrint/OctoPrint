@@ -1645,7 +1645,11 @@ def _process_template_configs(name, implementation, configs, rules):
 
             data = _process_template_config(name, implementation, rule)
             if data is not None:
+                prefix, _, template_name = data["template"].partition("/")
+                loader = app.jinja_env.prefix_loader.mapping.get(prefix)
                 try:
+                    if loader is not None:
+                        loader.get_source(app.jinja_env, template_name)
                     app.jinja_env.get_or_select_template(data["template"])
                 except TemplateNotFound:
                     pass
