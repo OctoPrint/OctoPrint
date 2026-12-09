@@ -346,7 +346,7 @@ class ReverseProxiedEnvironment:
 
                 else:
                     # ipv4 address with port
-                    server, port = host.rsplit(":", 1)
+                    server, _, port = host.rpartition(":")
 
             else:
                 server = host
