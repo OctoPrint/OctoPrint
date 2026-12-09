@@ -352,7 +352,7 @@ def _get_plugin_command_specs(plugin=None):
 
 
 def _get_plugin_command_spec(action):
-    plugin = action.split(":", 1)[0]
+    plugin = action.partition(":")[0]
     available_actions = _get_plugin_command_specs(plugin=plugin)
     return available_actions.get(action)
 

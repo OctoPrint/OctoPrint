@@ -208,7 +208,7 @@ class VirtualPrinter:
             if ":" not in v:
                 continue
             try:
-                k, v = v.split(":", 1)
+                k, _, v = v.partition(":")
                 k = int(k)
                 self._simulated_errors[k] = v
             except ValueError:

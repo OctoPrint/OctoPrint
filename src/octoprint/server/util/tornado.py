@@ -998,7 +998,7 @@ class WsgiInputContainer:
             if not data:
                 raise Exception("WSGI app did not call start_response")
 
-            status_code_str, reason = data["status"].split(" ", 1)
+            status_code_str, _, reason = data["status"].partition(" ")
             status_code = int(status_code_str)
             headers = data["headers"]
             header_set = {k.lower() for (k, v) in headers}
