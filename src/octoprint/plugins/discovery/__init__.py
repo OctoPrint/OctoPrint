@@ -58,6 +58,7 @@ class DiscoveryPlugin(
         # zeroconf
         self._zeroconf = None
         self._zeroconf_registrations = collections.defaultdict(list)
+        self._zeroconf_register_thread = None
 
         # upnp/ssdp
         self._ssdp_monitor_active = False
@@ -189,6 +190,15 @@ class DiscoveryPlugin(
         Registers OctoPrint's own Zeroconf services
         """
 
+        import threading
+
+        self._zeroconf_register_thread = threading.Thread(
+            target=self._zeroconf_register_worker
+        )
+        self._zeroconf_register_thread.daemon = True
+        self._zeroconf_register_thread.start()
+
+    def _zeroconf_register_worker(self):
         instance_name = self.get_instance_name()
         self.zeroconf_register(
             "_http._tcp", instance_name, txt_record=self._create_http_txt_record_dict()
@@ -211,6 +221,9 @@ class DiscoveryPlugin(
         """
         Unregisters all registered Zeroconf services again
         """
+
+        if self._zeroconf_register_thread is not None:
+            self._zeroconf_register_thread.join(timeout=10)
 
         registrations = list(self._zeroconf_registrations.keys())
         for key in registrations:
