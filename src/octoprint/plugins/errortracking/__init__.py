@@ -219,8 +219,10 @@ def _enable_errortracking():
                     # we only want errors logged by loggers octoprint.* or tornado.*
                     return None
 
-                if logger.startswith("octoprint.plugins."):
-                    plugin_id = logger.split(".")[2]
+                if logger.startswith(
+                    "octoprint.plugins."
+                ):  # octoprint.plugins.my_plugin[.some_logger]
+                    plugin_id = logger[len("octoprint.plugins.") :].partition(".")[0]
                     plugin_info = plugin_manager().get_plugin_info(plugin_id)
                     if plugin_info is None or not plugin_info.bundled:
                         # we only want our active bundled plugins

@@ -347,7 +347,7 @@ def get_user_for_authorization_header(
     except TypeError:
         return None
 
-    name, password = value.split(":", 1)
+    name, _, password = value.partition(":")
     if not octoprint.server.userManager.enabled:
         return None
 

@@ -90,7 +90,7 @@ def _create_lastmodified(path, recursive):
 
     else:
         if "/" in path:
-            storage, path_in_storage = path.split("/", 1)
+            storage, _, path_in_storage = path.partition("/")
         else:
             storage = path
             path_in_storage = None
@@ -138,7 +138,7 @@ def _create_etag(path, filter=None, recursive=False, lm=None):
 
     else:
         if "/" in path:
-            storage, path_in_storage = path.split("/", 1)
+            storage, _, path_in_storage = path.partition("/")
         else:
             storage = path
             path_in_storage = None
@@ -1711,13 +1711,13 @@ def _abortWithException(error):
             abort(400, description="Operation is unsupported on this storage type")
         elif error.code == StorageError.UNKNOWN:
             _logger.exception(error)
-            abort(500, description=str(error.cause).split(":")[0])
+            abort(500, description=str(error.cause).partition(":")[0])
         else:
             _logger.exception(error)
             abort(500, description=error)
     else:
         _logger.exception(error)
-        abort(500, description=str(error).split(":")[0])
+        abort(500, description=str(error).partition(":")[0])
 
 
 def _getCurrentFile():

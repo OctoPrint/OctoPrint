@@ -1175,7 +1175,7 @@ class PluginManager:
                             kwargs["url"] = metadata["Home-page"]
                         elif "Project-URL" in metadata:
                             for entry in metadata.get_all("Project-URL"):
-                                label, url = map(str.strip, entry.split(",", 1))
+                                label, _, url = map(str.strip, entry.partition(","))
                                 label = normalize_project_url_label(label)
                                 if label == "homepage":
                                     kwargs["url"] = url

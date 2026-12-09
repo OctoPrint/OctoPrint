@@ -870,7 +870,7 @@ class Settings:
 
             def get_source(self, environment, template):
                 if self._sep in template:
-                    prefix, name = template.split(self._sep, 1)
+                    prefix, _, name = template.partition(self._sep)
                     if prefix not in self._mapping:
                         raise TemplateNotFound(template)
                     return self._mapping[prefix].get_source(environment, name)
@@ -896,7 +896,8 @@ class Settings:
 
             def _split_prefix(self, template):
                 if self._prefix_sep in template:
-                    return template.split(self._prefix_sep, 1)
+                    a, _, b = template.partition(self._prefix_sep)
+                    return a, b
                 else:
                     return "", template
 

@@ -957,7 +957,7 @@ def parse_mime_type(line: str):
         raise ValueError("mime must be a non empty str")
 
     if ";" in line:
-        part1, part2 = line.split(";", maxsplit=1)
+        part1, _, part2 = line.partition(";")
     else:
         part1 = line
         part2 = ""
@@ -969,7 +969,7 @@ def parse_mime_type(line: str):
         raise ValueError("mime must be a mime type of format type/subtype")
 
     mime, params = parse_content_type_line(f"{part1};{part2}")
-    mime_type, mime_subtype = mime.split("/", maxsplit=1)
+    mime_type, _, mime_subtype = mime.partition("/")
     return mime_type.strip(), mime_subtype.strip(), params
 
 
