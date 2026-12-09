@@ -1649,6 +1649,8 @@ def _process_template_configs(name, implementation, configs, rules):
                 loader = app.jinja_env.prefix_loader.mapping.get(prefix)
                 try:
                     if loader is not None:
+                        # this will cause an early bail if the template doesn't exist in the prefix loader,
+                        # without running through the full loader chain, see #5480
                         loader.get_source(app.jinja_env, template_name)
                     app.jinja_env.get_or_select_template(data["template"])
                 except TemplateNotFound:
