@@ -1568,6 +1568,8 @@ class StorageFileDownloadHandler(
         size = storage_entry.size
 
         ### Range handling adapted from tornado.web.StaticFileHandler
+        self.set_header("Accept-Ranges", "bytes")
+
         request_range = None
         range_header = self.request.headers.get("Range")
         if range_header:
