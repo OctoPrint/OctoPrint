@@ -19,8 +19,10 @@ class Achievement(BaseModel):
     @property
     def icon(self):
         key = self.key
-        if "_" in key and ROMAN_NUMERAL.match(key.rsplit("_", 1)[1]):
-            key = key.rsplit("_", 1)[0]
+        if "_" in key:
+            name, _, suffix = key.rpartition("_")
+            if ROMAN_NUMERAL.match(suffix):
+                key = name
 
         if os.path.exists(
             os.path.join(os.path.dirname(__file__), "static", "img", f"{key}.svg")

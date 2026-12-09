@@ -346,7 +346,7 @@ def is_allowed_file(filename, extensions):
         boolean: True if the file name's extension matches one of the allowed extensions, False otherwise.
     """
 
-    return "." in filename and filename.rsplit(".", 1)[1].lower() in (
+    return "." in filename and filename.rpartition(".")[2].lower() in (
         x.lower() for x in extensions
     )
 
@@ -403,7 +403,7 @@ def get_class(name):
 
     import importlib
 
-    mod_name, cls_name = name.rsplit(".", 1)
+    mod_name, _, cls_name = name.rpartition(".")
     m = importlib.import_module(mod_name)
     try:
         return getattr(m, cls_name)

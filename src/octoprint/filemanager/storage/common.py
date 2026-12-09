@@ -245,7 +245,7 @@ class StorageInterface:
 
     def get_storage_entry(self, path: str) -> StorageEntry:
         if "/" in path:
-            folder, name = path.rsplit("/", 1)
+            folder, _, name = path.rpartition("/")
         else:
             folder = None
             name = path

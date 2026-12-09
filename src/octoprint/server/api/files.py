@@ -416,7 +416,7 @@ def readGcodeFile(target, filename):
 
 def _getFileDetails(origin, path, recursive=True):
     if "/" in path:
-        parent, _ = path.rsplit("/", 1)
+        parent = path.rpartition("/")[0]
     else:
         parent = None
 

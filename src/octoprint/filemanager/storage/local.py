@@ -871,7 +871,7 @@ class LocalFileStorage(StorageInterface):
 
         name = thumb
         if "/" in thumb:
-            name = thumb.rsplit("/", maxsplit=1)[1]
+            name = thumb.rpartition("/")[2]
 
         stat = os.stat(thumb)
         mime = guess_mime(thumb)
@@ -1802,7 +1802,7 @@ class LocalFileStorage(StorageInterface):
         for item in os.listdir(src_thumbnail_path):
             if item.startswith(f"{src_name}.") and item.endswith(".png"):
                 # found one!
-                _, sizehint = item[: -len(".png")].rsplit(".", maxsplit=1)
+                sizehint = item[: -len(".png")].rpartition(".")[2]
 
                 if not os.path.exists(dst_thumbnail_path):
                     os.makedirs(dst_thumbnail_path)
