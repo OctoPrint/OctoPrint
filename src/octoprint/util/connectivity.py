@@ -208,7 +208,7 @@ class ConnectivityChecker:
 
             old_value = self._online
 
-            for _ in range(3):
+            for attempt in range(3):
                 connection_working = server_reachable(self._host, port=self._port)
 
                 if self._name:
@@ -222,7 +222,8 @@ class ConnectivityChecker:
 
                 if not (connection_working and resolution_working):
                     # retry up to 3 times
-                    time.sleep(1.0)
+                    if attempt < 2:
+                        time.sleep(1.0)
                     continue
 
                 # all good

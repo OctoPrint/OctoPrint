@@ -24,7 +24,7 @@ class LazyGroup(click.Group):
 
     @cached_property
     def _impl(self):
-        module, name = self._import_name.split(":", 1)
+        module, _, name = self._import_name.partition(":")
         return getattr(import_module(module), name)
 
     def get_command(self, ctx, cmd_name):

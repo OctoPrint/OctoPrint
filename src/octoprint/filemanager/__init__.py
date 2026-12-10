@@ -476,7 +476,7 @@ class FileManager:
                         },
                     )
                 else:
-                    source_meta = self.get_metadata(source_location, source_path)
+                    source_meta = self.get_metadata(source_location, source_path) or {}
                     hash = source_meta.get("hash", "n/a")
 
                     import io

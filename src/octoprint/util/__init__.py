@@ -346,7 +346,7 @@ def is_allowed_file(filename, extensions):
         boolean: True if the file name's extension matches one of the allowed extensions, False otherwise.
     """
 
-    return "." in filename and filename.rsplit(".", 1)[1].lower() in (
+    return "." in filename and filename.rpartition(".")[2].lower() in (
         x.lower() for x in extensions
     )
 
@@ -403,7 +403,7 @@ def get_class(name):
 
     import importlib
 
-    mod_name, cls_name = name.rsplit(".", 1)
+    mod_name, _, cls_name = name.rpartition(".")
     m = importlib.import_module(mod_name)
     try:
         return getattr(m, cls_name)
@@ -957,7 +957,7 @@ def parse_mime_type(line: str):
         raise ValueError("mime must be a non empty str")
 
     if ";" in line:
-        part1, part2 = line.split(";", maxsplit=1)
+        part1, _, part2 = line.partition(";")
     else:
         part1 = line
         part2 = ""
@@ -969,7 +969,7 @@ def parse_mime_type(line: str):
         raise ValueError("mime must be a mime type of format type/subtype")
 
     mime, params = parse_content_type_line(f"{part1};{part2}")
-    mime_type, mime_subtype = mime.split("/", maxsplit=1)
+    mime_type, _, mime_subtype = mime.partition("/")
     return mime_type.strip(), mime_subtype.strip(), params
 
 

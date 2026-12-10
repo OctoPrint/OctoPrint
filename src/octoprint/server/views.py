@@ -677,8 +677,11 @@ def index():
         )
 
         def check_etag_and_lastmodified():
-            lastmodified_ok = util.flask.check_lastmodified(current_lastmodified)
             etag_ok = util.flask.check_etag(current_etag)
+            if request.if_none_match:
+                # If-None-Match takes precedence over If-Modified-Since, see RFC 9110 section 13.2.2
+                return etag_ok
+            lastmodified_ok = util.flask.check_lastmodified(current_lastmodified)
             return lastmodified_ok and etag_ok
 
         def validate_cache(cached):
@@ -1661,7 +1664,13 @@ def _process_template_configs(name, implementation, configs, rules):
 
             data = _process_template_config(name, implementation, rule)
             if data is not None:
+                prefix, _, template_name = data["template"].partition("/")
+                loader = app.jinja_env.prefix_loader.mapping.get(prefix)
                 try:
+                    if loader is not None:
+                        # this will cause an early bail if the template doesn't exist in the prefix loader,
+                        # without running through the full loader chain, see #5480
+                        loader.get_source(app.jinja_env, template_name)
                     app.jinja_env.get_or_select_template(data["template"])
                 except TemplateNotFound:
                     pass
@@ -1856,6 +1865,9 @@ def _check_etag_and_lastmodified_for_i18n():
     etag_ok = util.flask.check_etag(
         _compute_etag_for_i18n(request.view_args["locale"], request.view_args["domain"])
     )
+    if request.if_none_match:
+        # If-None-Match takes precedence over If-Modified-Since, see RFC 9110 section 13.2.2
+        return etag_ok
 
     lastmodified = _compute_date_for_i18n(locale, domain)
     lastmodified_ok = lastmodified is None or util.flask.check_lastmodified(lastmodified)

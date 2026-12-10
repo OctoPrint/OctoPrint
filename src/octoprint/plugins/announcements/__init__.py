@@ -437,6 +437,7 @@ class AnnouncementPlugin(
         forced = self._settings.get(["forced_channels"])
 
         all_channels = {}
+        online = None
         for key, config in channels.items():
             if key not in enabled and key not in forced:
                 continue
@@ -444,33 +445,31 @@ class AnnouncementPlugin(
             if "url" not in config:
                 continue
 
-            data = self._get_channel_data(key, config, force=force)
+            data = None
+
+            if not force:
+                # we may use the cache, see if we have something in there
+                data = self._get_channel_data_from_cache(key, config)
+
+            if data is None:
+                # cache not allowed or empty, fetch from network
+
+                if online is None:
+                    online = self._connectivity_checker.check_immediately()
+
+                if online:
+                    data = self._get_channel_data_from_network(key, config)
+                else:
+                    self._logger.info(
+                        "Looks like we are offline, can't fetch announcements for channel {} from network".format(
+                            key
+                        )
+                    )
+
             if data is not None:
                 all_channels[key] = data
 
         return all_channels
-
-    def _get_channel_data(self, key, config, force=False):
-        """Fetch individual channel feed from cache/network."""
-
-        data = None
-
-        if not force:
-            # we may use the cache, see if we have something in there
-            data = self._get_channel_data_from_cache(key, config)
-
-        if data is None:
-            # cache not allowed or empty, fetch from network
-            if self._connectivity_checker.check_immediately():
-                data = self._get_channel_data_from_network(key, config)
-            else:
-                self._logger.info(
-                    "Looks like we are offline, can't fetch announcements for channel {} from network".format(
-                        key
-                    )
-                )
-
-        return data
 
     def _get_channel_data_from_cache(self, key, config):
         """Fetch channel feed from cache."""

@@ -346,7 +346,7 @@ class ReverseProxiedEnvironment:
 
                 else:
                     # ipv4 address with port
-                    server, port = host.rsplit(":", 1)
+                    server, _, port = host.rpartition(":")
 
             else:
                 server = host
@@ -368,7 +368,7 @@ class ReverseProxiedEnvironment:
             # Scheme might be something like "https,https" if doubly-reverse-proxied
             # without stripping original scheme header first, make sure to only use
             # the first entry in such a case. See #1391.
-            scheme, _ = (x.strip() for x in scheme.split(",", 1))
+            scheme = scheme.partition(",")[0].strip()
         if scheme is not None:
             environ["wsgi.url_scheme"] = scheme
 
@@ -434,7 +434,7 @@ class ReverseProxiedEnvironment:
 def encode_remember_me_cookie(value):
     from octoprint.server import userManager
 
-    name = value.split("|")[0]
+    name = value.partition("|")[0]
     try:
         remember_key = userManager.signature_key_for_user(
             name, current_app.config["SECRET_KEY"]
@@ -606,7 +606,7 @@ class PrefixAwareJinjaEnvironment(flask.templating.Environment):
 
     def join_path(self, template, parent):
         if parent and "/" in parent:
-            prefix, _ = parent.split("/", 1)
+            prefix = parent.partition("/")[0]
             if template in self._templates_for_prefix(prefix) and not template.startswith(
                 prefix + "/"
             ):
@@ -1362,11 +1362,8 @@ def with_revalidation_checking(
             if etag is None:
                 etag = etag_factory(lm=lm)
 
-            if flask.request.if_none_match and flask.request.if_modified_since:
-                # use both
-                return check_lastmodified(lm) and check_etag(etag)
-            elif flask.request.if_none_match:
-                # use only ETag
+            if flask.request.if_none_match:
+                # If-None-Match takes precedence over If-Modified-Since, see RFC 9110 section 13.2.2
                 return check_etag(etag)
             elif flask.request.if_modified_since:
                 # use only Last-Modified

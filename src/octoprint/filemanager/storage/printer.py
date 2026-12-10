@@ -602,8 +602,8 @@ class PrinterFileStorage(StorageInterface):
         if "/" not in path:
             return "", path
 
-        base, name = path.rsplit("/", 1)
-        return base, name
+        prefix, _, suffix = path.rpartition("/")
+        return prefix, suffix
 
     def join_path(self, *path: str) -> str:
         return self._strip_leading_slash("/".join(path))

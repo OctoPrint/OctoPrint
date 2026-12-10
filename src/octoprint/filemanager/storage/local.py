@@ -121,6 +121,8 @@ class LocalFileStorage(StorageInterface):
         self._persisted_metadata_locks = {}
 
         self._metadata_cache = pylru.lrucache(100)
+        self._thumbnail_cache = {}
+        self._thumbnail_cache_mutex = threading.RLock()
         self._filelist_cache = {}
         self._filelist_cache_mutex = threading.RLock()
 
@@ -871,7 +873,7 @@ class LocalFileStorage(StorageInterface):
 
         name = thumb
         if "/" in thumb:
-            name = thumb.rsplit("/", maxsplit=1)[1]
+            name = thumb.rpartition("/")[2]
 
         stat = os.stat(thumb)
         mime = guess_mime(thumb)
@@ -922,7 +924,7 @@ class LocalFileStorage(StorageInterface):
         metadata = self._get_metadata(path)
         metadata_dirty = False
 
-        if name not in metadata:
+        if not os.path.exists(os.path.join(path, name)):
             return
 
         metadata = self._copied_metadata(metadata, name)
@@ -1313,7 +1315,6 @@ class LocalFileStorage(StorageInterface):
                             save=False,
                             metadata=metadata,
                         )
-                        metadata_dirty = True
 
                     else:
                         entry_metadata = {}
@@ -1354,7 +1355,6 @@ class LocalFileStorage(StorageInterface):
                             save=False,
                             metadata=metadata,
                         )
-                        metadata_dirty = True
 
                     storage_entry = StorageFile(
                         name=name,
@@ -1711,15 +1711,29 @@ class LocalFileStorage(StorageInterface):
     def _get_thumbnails(self, path: str, name: str) -> dict[str, str]:
         thumbnail_path = os.path.join(path, self.THUMBNAIL_DIR)
 
-        if not os.path.exists(thumbnail_path):
-            return {}
+        with self._thumbnail_cache_mutex:
+            try:
+                mtime = os.stat(thumbnail_path).st_mtime
+            except OSError:
+                return {}
 
-        result = {}
-        for item in os.listdir(thumbnail_path):
-            if item.startswith(f"{name}.") and item.endswith(".png"):
-                # format is <name>.<sizehint>.png
-                sizehint = item[len(name) + 1 : -len(".png")]
-                result[sizehint] = os.path.join(thumbnail_path, item)
+            cache = self._thumbnail_cache.get(thumbnail_path)
+            if cache is None or cache[0] != mtime:
+                sizehints = {}
+                for item in os.listdir(thumbnail_path):
+                    if item.endswith(".png"):
+                        # format is <name>.<sizehint>.png
+                        item_name, _, sizehint = item[: -len(".png")].rpartition(".")
+                        if item_name not in sizehints:
+                            sizehints[item_name] = []
+                        sizehints[item_name].append(sizehint)
+                cache = (mtime, sizehints)
+                self._thumbnail_cache[thumbnail_path] = cache
+
+        result = {
+            sizehint: os.path.join(thumbnail_path, f"{name}.{sizehint}.png")
+            for sizehint in cache[1].get(name, [])
+        }
 
         def to_area(hint: str) -> int:
             x, y = map(int, hint.split("x"))
@@ -1751,6 +1765,8 @@ class LocalFileStorage(StorageInterface):
             with open(output_path, mode="wb") as f:
                 f.write(data)
             self._logger.debug(f"Extracted thumbnail {output_name} from {path}")
+        with self._thumbnail_cache_mutex:
+            self._thumbnail_cache.pop(thumbnail_path, None)
 
     def _remove_thumbnails(self, path: str, name: str) -> None:
         thumbnail_path = os.path.join(path, self.THUMBNAIL_DIR)
@@ -1767,6 +1783,8 @@ class LocalFileStorage(StorageInterface):
                     self._logger.exception(
                         f"Error deleting thumbnail {item} of {path}/{name}"
                     )
+        with self._thumbnail_cache_mutex:
+            self._thumbnail_cache.pop(thumbnail_path, None)
 
     def _copy_thumbnails(
         self,
@@ -1786,7 +1804,7 @@ class LocalFileStorage(StorageInterface):
         for item in os.listdir(src_thumbnail_path):
             if item.startswith(f"{src_name}.") and item.endswith(".png"):
                 # found one!
-                _, sizehint = item[: -len(".png")].rsplit(".", maxsplit=1)
+                sizehint = item[: -len(".png")].rpartition(".")[2]
 
                 if not os.path.exists(dst_thumbnail_path):
                     os.makedirs(dst_thumbnail_path)
@@ -1801,6 +1819,9 @@ class LocalFileStorage(StorageInterface):
                         shutil.copy2(src, dst)
                 except Exception:
                     self._logger.exception(f"Error copying/moving {src} to {dst}")
+        with self._thumbnail_cache_mutex:
+            self._thumbnail_cache.pop(src_thumbnail_path, None)
+            self._thumbnail_cache.pop(dst_thumbnail_path, None)
 
     def _get_metadata(self, path: str, force=False) -> dict:
         import json

@@ -745,7 +745,7 @@ class ConnectedSerialPrinter(ConnectedPrinter, PrinterFilesMixin):
             except ValueError:
                 # file selected by the printer couldn't be found for proper job creation, so let's fall back to this
                 if "/" in path:
-                    _, name = path.rsplit("/", 1)
+                    name = path.rpartition("/")[2]
                 else:
                     name = path
                 job = PrintJob(

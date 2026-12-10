@@ -2036,7 +2036,7 @@ class Printer(PrinterMixin, ConnectedPrinterListenerMixin):
 
         name = path
         if "/" in name:
-            name = path.rsplit("/", maxsplit=1)[1]
+            name = path.rpartition("/")[2]
 
         result = {
             "connector": self._last_connected_connector,

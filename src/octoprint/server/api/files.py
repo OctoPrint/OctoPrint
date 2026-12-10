@@ -90,7 +90,7 @@ def _create_lastmodified(path, recursive):
 
     else:
         if "/" in path:
-            storage, path_in_storage = path.split("/", 1)
+            storage, _, path_in_storage = path.partition("/")
         else:
             storage = path
             path_in_storage = None
@@ -138,7 +138,7 @@ def _create_etag(path, filter=None, recursive=False, lm=None):
 
     else:
         if "/" in path:
-            storage, path_in_storage = path.split("/", 1)
+            storage, _, path_in_storage = path.partition("/")
         else:
             storage = path
             path_in_storage = None
@@ -416,7 +416,7 @@ def readGcodeFile(target, filename):
 
 def _getFileDetails(origin, path, recursive=True):
     if "/" in path:
-        parent, _ = path.rsplit("/", 1)
+        parent = path.rpartition("/")[0]
     else:
         parent = None
 
@@ -458,10 +458,11 @@ def _getFileList(
         cache_key = f"{origin}:{path}:{recursive}:{filter}"
         files, lastmodified, storage_hash = _file_cache.get(cache_key, ([], None, None))
         # recursive needs to be True for so we get lastmodified & hash of whole subtree - #3422
+        current_storage_hash = fileManager.hash(origin, path=path, recursive=True)
         if (
             not allow_from_cache
             or storage_hash is None
-            or storage_hash != fileManager.hash(origin, path=path, recursive=True)
+            or storage_hash != current_storage_hash
             or lastmodified is None
             or lastmodified < fileManager.last_modified(origin, path=path, recursive=True)
         ):
@@ -478,7 +479,7 @@ def _getFileList(
                 .values()
             )
             lastmodified = fileManager.last_modified(origin, path=path, recursive=True)
-            _file_cache[cache_key] = (files, lastmodified, storage_hash)
+            _file_cache[cache_key] = (files, lastmodified, current_storage_hash)
 
     return _analyse_and_convert_recursively(origin, files, extension_tree=extension_tree)
 
@@ -1709,13 +1710,13 @@ def _abortWithException(error):
             abort(400, description="Operation is unsupported on this storage type")
         elif error.code == StorageError.UNKNOWN:
             _logger.exception(error)
-            abort(500, description=str(error.cause).split(":")[0])
+            abort(500, description=str(error.cause).partition(":")[0])
         else:
             _logger.exception(error)
             abort(500, description=error)
     else:
         _logger.exception(error)
-        abort(500, description=str(error).split(":")[0])
+        abort(500, description=str(error).partition(":")[0])
 
 
 def _getCurrentFile():

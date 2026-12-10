@@ -76,7 +76,7 @@ def _parse_version_from_filename(filename) -> Version | None:
         except ValueError:
             if "." in version:
                 former = version
-                version, _ = version.rsplit(".", 1)
+                version = version.rpartition(".")[0]
                 if version == former:
                     break
             else:

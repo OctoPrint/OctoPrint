@@ -58,6 +58,7 @@ class DiscoveryPlugin(
         # zeroconf
         self._zeroconf = None
         self._zeroconf_registrations = collections.defaultdict(list)
+        self._zeroconf_register_thread = None
 
         # upnp/ssdp
         self._ssdp_monitor_active = False
@@ -168,6 +169,36 @@ class DiscoveryPlugin(
         self.port = port
 
         # Zeroconf
+        self._zeroconf_register()
+
+        # SSDP
+        self._ssdp_register()
+
+    ##~~ ShutdownPlugin API -- used for unregistering OctoPrint's Zeroconf and SSDP service upon application shutdown
+
+    def on_shutdown(self):
+        self._zeroconf_unregister()
+
+        self._ssdp_unregister()
+
+    ##~~ helpers
+
+    # ZeroConf
+
+    def _zeroconf_register(self):
+        """
+        Registers OctoPrint's own Zeroconf services
+        """
+
+        import threading
+
+        self._zeroconf_register_thread = threading.Thread(
+            target=self._zeroconf_register_worker
+        )
+        self._zeroconf_register_thread.daemon = True
+        self._zeroconf_register_thread.start()
+
+    def _zeroconf_register_worker(self):
         instance_name = self.get_instance_name()
         self.zeroconf_register(
             "_http._tcp", instance_name, txt_record=self._create_http_txt_record_dict()
@@ -186,22 +217,18 @@ class DiscoveryPlugin(
                     txt_record=zc.get("txtRecord"),
                 )
 
-        # SSDP
-        self._ssdp_register()
+    def _zeroconf_unregister(self):
+        """
+        Unregisters all registered Zeroconf services again
+        """
 
-    ##~~ ShutdownPlugin API -- used for unregistering OctoPrint's Zeroconf and SSDP service upon application shutdown
+        if self._zeroconf_register_thread is not None:
+            self._zeroconf_register_thread.join(timeout=10)
 
-    def on_shutdown(self):
         registrations = list(self._zeroconf_registrations.keys())
         for key in registrations:
             reg_type, port = key
             self.zeroconf_unregister(reg_type, port)
-
-        self._ssdp_unregister()
-
-    ##~~ helpers
-
-    # ZeroConf
 
     def _format_zeroconf_service_type(self, service_type):
         if not service_type.endswith("."):

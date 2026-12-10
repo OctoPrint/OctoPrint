@@ -2472,7 +2472,7 @@ class MachineCom:
                     if debugging_output.startswith("action:"):
                         action_command = debugging_output[len("action:") :].strip()
                         if " " in action_command:
-                            action_name, action_params = action_command.split(" ", 1)
+                            action_name, _, action_params = action_command.partition(" ")
                             action_name = action_name.strip()
                         else:
                             action_name = action_command
