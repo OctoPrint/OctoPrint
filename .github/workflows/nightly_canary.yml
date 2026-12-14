@@ -115,7 +115,7 @@ jobs:
             DEBIAN_VERSION=${{ matrix.debian_version }}
             BUILD_TYPE=${{ matrix.arch.build_type }}
           cache-from: type=local,src=${{ runner.temp }}/.buildx-cache
-          cache-to: type=local,src=${{ runner.temp }}/.buildx-cache,mode=max,reset=true
+          cache-to: type=local,dest=${{ runner.temp }}/.buildx-cache,mode=max,reset=true
           no-cache-filters: |
             build
             runtime
@@ -140,7 +140,7 @@ jobs:
             DEBIAN_VERSION=${{ matrix.debian_version }}
             BUILD_TYPE=${{ matrix.arch.build_type }}
           cache-from: type=local,src=${{ runner.temp }}/.buildx-cache
-          cache-to: type=local,src=${{ runner.temp }}/.buildx-cache,mode=max,reset=true
+          cache-to: type=local,dest=${{ runner.temp }}/.buildx-cache,mode=max,reset=true
           no-cache-filters: |
             build
             runtime
@@ -164,7 +164,7 @@ jobs:
             DEBIAN_VERSION=${{ matrix.debian_version }}
             BUILD_TYPE=${{ matrix.arch.build_type }}
           cache-from: type=local,src=${{ runner.temp }}/.buildx-cache
-          cache-to: type=local,src=${{ runner.temp }}/.buildx-cache,mode=max,reset=true
+          cache-to: type=local,dest=${{ runner.temp }}/.buildx-cache,mode=max,reset=true
           no-cache-filters: |
             build
             runtime
