@@ -64,6 +64,12 @@ jobs:
       - name: 🏗 Set up Docker Buildx
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
+      - name: 🏗 Cache Docker layers
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/.buildx-cache
+          key: buildx-cache-${{ matrix.octo_ref }}-${{ matrix.debian_version }}-${{ matrix.arch.variant }}-${{ matrix.arch.build_type }}
+
       - name: 🏗 Prepare E2E config
         run: |
           mkdir e2econfig
@@ -108,8 +114,8 @@ jobs:
             DOCKER_ARCH=${{ matrix.arch.docker }}
             DEBIAN_VERSION=${{ matrix.debian_version }}
             BUILD_TYPE=${{ matrix.arch.build_type }}
-          cache-from: type=gha,scope=build-${{ matrix.octo_ref }}-${{ matrix.debian_version }}-${{ matrix.arch.variant }}-${{ matrix.arch.build_type }}
-          cache-to: type=gha,mode=max,scope=build-${{ matrix.octo_ref }}-${{ matrix.debian_version }}-${{ matrix.arch.variant }}-${{ matrix.arch.build_type }}
+          cache-from: type=local,src=${{ runner.temp }}/.buildx-cache
+          cache-to: type=local,src=${{ runner.temp }}/.buildx-cache,mode=max,reset=true
           no-cache-filters: |
             build
             runtime
@@ -133,8 +139,8 @@ jobs:
             DOCKER_ARCH=${{ matrix.arch.docker }}
             DEBIAN_VERSION=${{ matrix.debian_version }}
             BUILD_TYPE=${{ matrix.arch.build_type }}
-          cache-from: type=gha,scope=build-${{ matrix.octo_ref }}-${{ matrix.debian_version }}-${{ matrix.arch.variant }}-${{ matrix.arch.build_type }}
-          cache-to: type=gha,mode=max,scope=build-${{ matrix.octo_ref }}-${{ matrix.debian_version }}-${{ matrix.arch.variant }}-${{ matrix.arch.build_type }}
+          cache-from: type=local,src=${{ runner.temp }}/.buildx-cache
+          cache-to: type=local,src=${{ runner.temp }}/.buildx-cache,mode=max,reset=true
           no-cache-filters: |
             build
             runtime
@@ -157,8 +163,8 @@ jobs:
             DOCKER_ARCH=${{ matrix.arch.docker }}
             DEBIAN_VERSION=${{ matrix.debian_version }}
             BUILD_TYPE=${{ matrix.arch.build_type }}
-          cache-from: type=gha,scope=build-${{ matrix.octo_ref }}-${{ matrix.debian_version }}-${{ matrix.arch.variant }}-${{ matrix.arch.build_type }}
-          cache-to: type=gha,mode=max,scope=build-${{ matrix.octo_ref }}-${{ matrix.debian_version }}-${{ matrix.arch.variant }}-${{ matrix.arch.build_type }}
+          cache-from: type=local,src=${{ runner.temp }}/.buildx-cache
+          cache-to: type=local,src=${{ runner.temp }}/.buildx-cache,mode=max,reset=true
           no-cache-filters: |
             build
             runtime
