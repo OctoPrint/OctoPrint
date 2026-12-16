@@ -52,8 +52,8 @@ at this point we've gotten *very* good at seeing what comes from a clanker and w
 
 To be 100% clear: genAI-submitted reports *will not* receive any kind of credit going forward.
 
-We take security reports seriously and thus investigate each report with priority. This work is both time and energy consuming and pulls us away from doing other meaningful work. Having to process a neverending 
-avalanche of genAI generated verbose but minor security reports effectively prevents us from doing real project work and makes us waste time and resources. 
+We take security reports seriously and thus investigate each report with priority. This work is both time and energy consuming and pulls us away from doing other meaningful work. Having to process a neverending
+avalanche of genAI generated verbose but minor security reports effectively prevents us from doing real project work and makes us waste time and resources.
 
 We will ban reporters who repeatedly abuse our time with fake, generated, over-scored and/or spammy security reports.
 
