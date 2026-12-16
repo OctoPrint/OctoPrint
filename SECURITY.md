@@ -1,13 +1,13 @@
 ***The canonical URL for OctoPrint's security policy is https://octoprint.org/security/ - its contents are copied here for convenience.***
 
 > [!WARNING]
-> **OctoPrint will take a [Holiday of Bliss](https://daniel.haxx.se/blog/2026/06/15/curl-summer-of-bliss/) and will not be processing any security reports between December 11th 2026 & January 10th 2027**. Any reports sent during this time will get processed from January 11th onward. This also extends the reaction & mitigation times accordingly.
+> **OctoPrint will take a [Winter of Bliss](https://daniel.haxx.se/blog/2026/06/15/curl-summer-of-bliss/) and will not be processing any security reports between December 11th 2026 & January 10th 2027**. Any reports sent during this time will get processed from January 11th onward. This also extends the reaction & mitigation times accordingly.
 >
 > OctoPrint's maintainer needs a vacation too.
 
 **If you think that you have found a security vulnerability in OctoPrint, please disclose it to us via a [GitHub Security Advisory (GHSA)](https://github.com/OctoPrint/OctoPrint/security/advisories) or alternatively our security e-mail address at [security@octoprint.org](mailto:security@octoprint.org)**.
 
-We are mostly interested in reports by actual OctoPrint users that are familiar with the platform, but all high quality contributions are welcome. Please do your best to describe a clear and realistic impact for your report.
+We are mostly interested in reports by actual OctoPrint users that are familiar with the platform, but all high quality contributions are welcome. Please do your best to describe a clear and realistic impact for your report. Provide a POC, keep your report *short and to the point*. Do not send more than three reports at once.
 
 If you are going to write about OctoPrint's security, please get in touch, so we can make sure that all claims are correct.
 
@@ -15,7 +15,7 @@ If you are going to write about OctoPrint's security, please get in touch, so we
 
 For the sake of OctoPrint's user base, **do not make vulnerabilities public without notifying us and giving us at least 90 days to release a fixed version**. This includes not posting a vulnerability report to the project's issue tracker, the forums or any other public place.
 
-We will do our best to respond to your report within 7 days, and also to keep you informed of the progress of our efforts to resolve the issue, but understand that OctoPrint like many Open Source projects is primarily a volunteer project with only one full-time resource, and we may not be able to respond as quickly as you would like due to other responsibilities.
+We will do our best to respond to your report within 7 days (unless there's a note about a timeout above), and also to keep you informed of the progress of our efforts to resolve the issue, but understand that OctoPrint like many Open Source projects is primarily a volunteer project with only one full-time resource, and we may not be able to respond as quickly as you would like due to other responsibilities.
 
 Should we rate your reported issue as low or moderate severity, we will most likely turn it into a publicly tracked bug on the project's issue tracker. The amount of security reports in this day and age of genAI does not allow to keep fixes of these lower severities in embargo until the next stable release. Every fix done in secret means less testing and reviewing of it, and thus a higher risk of unexpected negative side-effects. We prefer pushing out stable releases that received proper reviews and testing vs keeping some low or moderate severity issue embargoed that some genAI tool will cause to get repeatedly re-reported anyhow.
 
@@ -47,11 +47,15 @@ If AI is used to generate any portion of the vulnerability report, contributors 
 2. Double-check the findings carefully before reporting them to us to validate that the issues are indeed existing and working exactly as the AI says. AI-based tools frequently generate inaccurate or fabricated results.
 3. Be prepared to share the used prompts.
 
-Further: It is rarely a good idea to just copy and paste an AI generated report to the project. Those generated reports typically are too wordy and rarely to the point (in addition to the common fabricated details). If you actually find a problem with an AI and you have verified it yourself to be true: Write the report yourself and explain the problem as you have verified it. This makes sure the AI-generated inaccuracies and invented issues are filtered out early before they waste more people's time.
+If you do send genAI-generated security reports, we will remove the reporter credit. After all, the work was done by your genAI, not you. Not disclosing your use of genAI will *not* mean you'll get credit:
+at this point we've gotten *very* good at seeing what comes from a clanker and what from a human thanks to getting spammed with security reports for months.
 
-As we take security reports seriously, we investigate each report with priority. This work is both time and energy consuming and pulls us away from doing other meaningful work. Fake and otherwise made up security problems effectively prevent us from doing real project work and make us waste time and resources.
+To be 100% clear: genAI-submitted reports *will not* receive any kind of credit going forward.
 
-We will ban users immediately who submit made up fake reports to the project.
+We take security reports seriously and thus investigate each report with priority. This work is both time and energy consuming and pulls us away from doing other meaningful work. Having to process a neverending 
+avalanche of genAI generated verbose but minor security reports effectively prevents us from doing real project work and makes us waste time and resources. 
+
+We will ban reporters who repeatedly abuse our time with fake, generated, over-scored and/or spammy security reports.
 
 ## Severity scoring
 
@@ -91,4 +95,4 @@ As a crowd-funded community project, OctoPrint is not able to offer bounties for
 
 ---
 
-<center><em>This document was last updated on 2026-11-18.</em></center>
+<center><em>This document was last updated on 2026-12-16.</em></center>
