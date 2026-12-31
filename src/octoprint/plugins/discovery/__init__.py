@@ -477,7 +477,7 @@ class DiscoveryPlugin(
                     "M-SEARCH * HTTP/1.1\r\n",
                     "ST: {query}\r\n",
                     "MX: 3\r\n",
-                    'MAN: "ssdp:discovery"\r\n',
+                    'MAN: "ssdp:discover"\r\n',
                     "HOST: {mcast_addr}:{mcast_port}\r\n\r\n",
                 ]
             )
