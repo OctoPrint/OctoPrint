@@ -801,6 +801,8 @@ class DiscoveryPlugin(
                         )
                 except socket.timeout:
                     pass
+                except Exception:
+                    self._logger.exception("Error while processing SSDP request")
                 finally:
                     self._ssdp_notify(alive=True)
         finally:
