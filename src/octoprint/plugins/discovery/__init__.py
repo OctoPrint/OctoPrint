@@ -680,7 +680,7 @@ class DiscoveryPlugin(
                 uuid = self.get_uuid()
                 for nt, usn in (
                     ("upnp:rootdevice", "uuid:{uuid}::upnp:rootdevice"),
-                    ("uuid:{}", "uuid:{uuid}"),
+                    ("uuid:{uuid}", "uuid:{uuid}"),
                     (
                         "urn:schemas-upnp-org:device:Basic:1",
                         "uuid:{uuid}::urn:schemas-upnp-org:device:Basic:1",
