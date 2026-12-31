@@ -731,7 +731,7 @@ This actually describes four hooks:
 
      .. code-block:: python
 
-        def rewrite_foo(self, comm_instance, phase, cmd, cmd_type, gcode, subcode=None, tags=None *args, **kwargs):
+        def rewrite_foo(self, comm_instance, phase, cmd, cmd_type, gcode, subcode=None, tags=None, *args, **kwargs):
             if gcode or not cmd.startswith("@foo"):
                 return
 
@@ -990,7 +990,7 @@ octoprint.comm.transport.serial.factory
 
    .. code-block:: python
 
-      def default(comm_instance, port, baudrate, connection_timeout):
+      def default(comm_instance, port, baudrate, connection_timeout, *args, **kwargs):
           if port is None or port == 'AUTO':
               # no known port, try auto detection
               comm_instance._changeState(comm_instance.STATE_DETECT_SERIAL)
@@ -1295,7 +1295,7 @@ octoprint.printer.factory
 octoprint.printer.handle_connect
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-.. py:function:: handle_connect(*args, **kwargs):
+.. py:function:: handle_connect(*args, **kwargs)
 
    .. versionadded:: 1.6.0
 
@@ -1632,7 +1632,7 @@ octoprint.server.http.routes
 octoprint.server.sockjs.authed
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-.. py:function:: socket_authed_hook(socket, user, *args, **kwargs):
+.. py:function:: socket_authed_hook(socket, user, *args, **kwargs)
 
    .. versionadded:: 1.3.10
 
@@ -1646,7 +1646,7 @@ octoprint.server.sockjs.authed
 octoprint.server.sockjs.register
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-.. py:function:: socket_registration_hook(socket, user, *args, **kwargs):
+.. py:function:: socket_registration_hook(socket, user, *args, **kwargs)
 
    .. versionadded:: 1.3.10
 
@@ -1665,7 +1665,7 @@ octoprint.server.sockjs.register
 octoprint.server.sockjs.emit
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-.. py:function:: socket_emit_hook(socket, user, message, payload, *args, **kwargs):
+.. py:function:: socket_emit_hook(socket, user, message, payload, *args, **kwargs)
 
    .. versionadded:: 1.3.10
 
@@ -1944,7 +1944,7 @@ This actually describes two hooks:
 
    .. code-block:: python
 
-      def loginui_theming():
+      def loginui_theming(*args, **kwargs):
           from flask import url_for
           return [url_for("plugin.myplugin.static", filename="css/loginui_theme.css")]
 
@@ -1964,7 +1964,7 @@ This actually describes two hooks:
 octoprint.timelapse.capture.pre
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-.. py:function:: capture_pre_hook(filename)
+.. py:function:: capture_pre_hook(filename, *args, **kwargs)
 
    .. versionadded:: 1.4.0
 
@@ -1981,7 +1981,7 @@ octoprint.timelapse.capture.pre
 octoprint.timelapse.capture.post
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-.. py:function:: capture_post_hook(filename, success)
+.. py:function:: capture_post_hook(filename, success, *args, **kwargs)
 
    .. versionadded:: 1.4.0
 
