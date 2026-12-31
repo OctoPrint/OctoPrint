@@ -740,7 +740,7 @@ class DiscoveryPlugin(
                 self.error_code = self.error_message = None
                 self.parse_request()
 
-            def send_error(self, code, message=None):
+            def send_error(self, code, message=None, explain=None):
                 self.error_code = code
                 self.error_message = message
 
