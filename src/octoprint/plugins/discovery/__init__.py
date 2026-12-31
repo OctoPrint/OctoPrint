@@ -682,8 +682,8 @@ class DiscoveryPlugin(
                     ("upnp:rootdevice", "uuid:{uuid}::upnp:rootdevice"),
                     ("uuid:{}", "uuid:{uuid}"),
                     (
-                        "urn:schemas-upnp-org:device:basic:1",
-                        "uuid:{uuid}::url:schemas-upnp-org:device:basic:1",
+                        "urn:schemas-upnp-org:device:Basic:1",
+                        "uuid:{uuid}::urn:schemas-upnp-org:device:Basic:1",
                     ),
                 ):
                     message = notify_message.format(
