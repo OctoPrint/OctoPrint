@@ -235,9 +235,9 @@ The old names still work, but will display a deprecation warning in the browser 
 ```
 
 (sec-plugins-deprecations-3_0_0-access_vm_current_user)=
-### Removal of `AccessViewModel.isCurrentUser` in favor of `AccessViewModel.isUserMyself`
+### Removal of `AccessViewModel.users.isCurrentUser` in favor of `AccessViewModel.users.isUserMyself`
 
-`AccessViewModel.isCurrentUser` has been renamed to `AccessViewModel.isUserMyself` to combat some ambiguity of the former name.
+`AccessViewModel.users.isCurrentUser` has been renamed to `AccessViewModel.users.isUserMyself` to combat some ambiguity of the former name.
 
 Replace usage in your code accordingly.
 
