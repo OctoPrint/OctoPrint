@@ -461,7 +461,7 @@ class DiscoveryPlugin(
                 self.fp = io.BytesIO(response_text)
                 self.debuglevel = 0
                 self.strict = 0
-                self.msg = None
+                self.headers = None
                 self._method = None
                 self.begin()
 
