@@ -1,4 +1,4 @@
-def sanitize_temperatures(comm, parsed_temps):
+def sanitize_temperatures(comm, parsed_temps, *args, **kwargs):
     return {
         k: v
         for k, v in parsed_temps.items()
