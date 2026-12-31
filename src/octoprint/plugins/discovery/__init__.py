@@ -726,6 +726,8 @@ class DiscoveryPlugin(
                 "ST: upnp:rootdevice\r\n",
                 "USN: uuid:{uuid}::upnp:rootdevice\r\n",
                 "Location: {location}\r\n",
+                "Server: {server}\r\n",
+                "EXT:\r\n",
                 "Cache-Control: max-age=1800\r\n\r\n",
             ]
         )
@@ -787,6 +789,7 @@ class DiscoveryPlugin(
                             location="http://{host}:{port}/plugin/discovery/discovery.xml".format(
                                 host=interface_address, port=self.port
                             ),
+                            server=self.ssdp_server,
                         )
                         sock.sendto(message.encode("utf-8"), address)
                         self._logger.debug(
