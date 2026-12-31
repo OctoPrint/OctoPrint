@@ -669,7 +669,7 @@ class DiscoveryPlugin(
                     [
                         "NOTIFY * HTTP/1.1\r\n",
                         "Server: {server}\r\n",
-                        "Cache-Control: max-age=900\r\n",
+                        "Cache-Control: max-age=1800\r\n",
                         "Location: {location}\r\n",
                         "NTS: {nts}\r\n",
                         "NT: {nt}\r\n",
@@ -726,7 +726,7 @@ class DiscoveryPlugin(
                 "ST: upnp:rootdevice\r\n",
                 "USN: uuid:{uuid}::upnp:rootdevice\r\n",
                 "Location: {location}\r\n",
-                "Cache-Control: max-age=60\r\n\r\n",
+                "Cache-Control: max-age=1800\r\n\r\n",
             ]
         )
 
