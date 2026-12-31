@@ -33,6 +33,7 @@ import string
 import sys
 import threading
 from collections import OrderedDict, defaultdict, namedtuple
+from email.utils import getaddresses
 from os import scandir
 
 from packaging.specifiers import SpecifierSet
@@ -1163,8 +1164,13 @@ class PluginManager:
                             "version": version,
                             "bundled": key in self.plugin_considered_bundled,
                             "summary": metadata.get("Summary"),
-                            "author": metadata.get("Author"),
                         }
+
+                        if "Author" in metadata:
+                            kwargs["author"] = metadata["Author"]
+                        elif "Author-email" in metadata:
+                            authors = getaddresses([metadata["Author-email"]])
+                            kwargs["author"] = ", ".join(n for n, _ in authors if n)
 
                         if "License-Expression" in metadata:
                             kwargs["license"] = metadata["License-Expression"]
