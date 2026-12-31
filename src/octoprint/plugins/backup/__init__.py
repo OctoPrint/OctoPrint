@@ -1065,6 +1065,7 @@ class BackupPlugin(
                         mode="w",
                         compression=compression,
                         allowZip64=True,
+                        strict_timestamps=False,
                     ) as zip:
                         backed_up_size = 0
 
@@ -1082,6 +1083,8 @@ class BackupPlugin(
                                 return
 
                             if os.path.isdir(source):
+                                # add folder itself to preserve its modification date
+                                zip.write(source, arcname=target)
                                 for entry in os.scandir(source):
                                     add_to_zip(
                                         entry.path,
