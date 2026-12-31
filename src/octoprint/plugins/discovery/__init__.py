@@ -461,7 +461,7 @@ class DiscoveryPlugin(
                 self.fp = io.BytesIO(response_text)
                 self.debuglevel = 0
                 self.strict = 0
-                self.msg = None
+                self.headers = None
                 self._method = None
                 self.begin()
 
@@ -477,7 +477,7 @@ class DiscoveryPlugin(
                     "M-SEARCH * HTTP/1.1\r\n",
                     "ST: {query}\r\n",
                     "MX: 3\r\n",
-                    'MAN: "ssdp:discovery"\r\n',
+                    'MAN: "ssdp:discover"\r\n',
                     "HOST: {mcast_addr}:{mcast_port}\r\n\r\n",
                 ]
             )
@@ -669,7 +669,7 @@ class DiscoveryPlugin(
                     [
                         "NOTIFY * HTTP/1.1\r\n",
                         "Server: {server}\r\n",
-                        "Cache-Control: max-age=900\r\n",
+                        "Cache-Control: max-age=1800\r\n",
                         "Location: {location}\r\n",
                         "NTS: {nts}\r\n",
                         "NT: {nt}\r\n",
@@ -680,10 +680,10 @@ class DiscoveryPlugin(
                 uuid = self.get_uuid()
                 for nt, usn in (
                     ("upnp:rootdevice", "uuid:{uuid}::upnp:rootdevice"),
-                    ("uuid:{}", "uuid:{uuid}"),
+                    ("uuid:{uuid}", "uuid:{uuid}"),
                     (
-                        "urn:schemas-upnp-org:device:basic:1",
-                        "uuid:{uuid}::url:schemas-upnp-org:device:basic:1",
+                        "urn:schemas-upnp-org:device:Basic:1",
+                        "uuid:{uuid}::urn:schemas-upnp-org:device:Basic:1",
                     ),
                 ):
                     message = notify_message.format(
@@ -726,7 +726,9 @@ class DiscoveryPlugin(
                 "ST: upnp:rootdevice\r\n",
                 "USN: uuid:{uuid}::upnp:rootdevice\r\n",
                 "Location: {location}\r\n",
-                "Cache-Control: max-age=60\r\n\r\n",
+                "Server: {server}\r\n",
+                "EXT:\r\n",
+                "Cache-Control: max-age=1800\r\n\r\n",
             ]
         )
 
@@ -738,7 +740,7 @@ class DiscoveryPlugin(
                 self.error_code = self.error_message = None
                 self.parse_request()
 
-            def send_error(self, code, message=None):
+            def send_error(self, code, message=None, explain=None):
                 self.error_code = code
                 self.error_message = message
 
@@ -787,6 +789,7 @@ class DiscoveryPlugin(
                             location="http://{host}:{port}/plugin/discovery/discovery.xml".format(
                                 host=interface_address, port=self.port
                             ),
+                            server=self.ssdp_server,
                         )
                         sock.sendto(message.encode("utf-8"), address)
                         self._logger.debug(
@@ -798,6 +801,8 @@ class DiscoveryPlugin(
                         )
                 except socket.timeout:
                     pass
+                except Exception:
+                    self._logger.exception("Error while processing SSDP request")
                 finally:
                     self._ssdp_notify(alive=True)
         finally:
