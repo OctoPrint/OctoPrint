@@ -1295,7 +1295,7 @@ octoprint.printer.factory
 octoprint.printer.handle_connect
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-.. py:function:: handle_connect(*args, **kwargs):
+.. py:function:: handle_connect(*args, **kwargs)
 
    .. versionadded:: 1.6.0
 
@@ -1632,7 +1632,7 @@ octoprint.server.http.routes
 octoprint.server.sockjs.authed
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-.. py:function:: socket_authed_hook(socket, user, *args, **kwargs):
+.. py:function:: socket_authed_hook(socket, user, *args, **kwargs)
 
    .. versionadded:: 1.3.10
 
@@ -1646,7 +1646,7 @@ octoprint.server.sockjs.authed
 octoprint.server.sockjs.register
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-.. py:function:: socket_registration_hook(socket, user, *args, **kwargs):
+.. py:function:: socket_registration_hook(socket, user, *args, **kwargs)
 
    .. versionadded:: 1.3.10
 
@@ -1665,7 +1665,7 @@ octoprint.server.sockjs.register
 octoprint.server.sockjs.emit
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-.. py:function:: socket_emit_hook(socket, user, message, payload, *args, **kwargs):
+.. py:function:: socket_emit_hook(socket, user, message, payload, *args, **kwargs)
 
    .. versionadded:: 1.3.10
 
